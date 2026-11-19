@@ -101,6 +101,11 @@ export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
   guard?: (input: { req: NextRequest; body: unknown; ip: string }) => Promise<RequestUser | void>;
   /** `false` = never limited (backend: `@SkipThrottle()`). */
   throttle?: ThrottleOverride | false;
+  /**
+   * Route parameter pipes (backend: `@Param('id', ParseUUIDPipe)`), run before
+   * body/query validation as Nest ran a handler's parameters in order.
+   */
+  params?: Record<string, (value: unknown) => unknown>;
   body?: DtoClass<TBody & object>;
   query?: DtoClass<TQuery & object>;
   /** Success status (backend: `@HttpCode`). Default 201 for POST, else 200. */
@@ -232,6 +237,9 @@ export function route<
         const audit = startAudit(def.audit, request, user);
         let result: unknown;
         try {
+          for (const [name, pipe] of Object.entries(def.params ?? {})) {
+            (params as Record<string, unknown>)[name] = pipe(params[name]);
+          }
           const validBody = def.body ? await validateDto(def.body, body) : body;
           const validQuery = def.query ? await validateDto(def.query, query) : query;
           result = await def.handler({
