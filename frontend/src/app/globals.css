@@ -1,0 +1,317 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+/*
+ * HexaTrace palette: a deep ink blue for structure, a single teal accent for
+ * "tracked / on the move". Status colours (success, warning, info, destructive)
+ * are reserved for meaning, never decoration.
+ */
+:root {
+  --background: hsl(210 25% 98%);
+  --foreground: hsl(213 35% 12%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(213 35% 12%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(213 35% 12%);
+  --primary: hsl(214 52% 18%);
+  --primary-foreground: hsl(0 0% 100%);
+  --brand-accent: hsl(171 78% 36%);
+  --secondary: hsl(210 22% 94%);
+  --secondary-foreground: hsl(213 35% 16%);
+  --muted: hsl(210 22% 95%);
+  --muted-foreground: hsl(213 12% 42%);
+  --accent: hsl(171 45% 93%);
+  --accent-foreground: hsl(173 70% 22%);
+  --destructive: hsl(0 72% 48%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(152 60% 34%);
+  --warning: hsl(35 92% 42%);
+  --info: hsl(206 80% 44%);
+  --border: hsl(213 20% 88%);
+  --input: hsl(213 20% 84%);
+  --ring: hsl(171 78% 36%);
+  --radius: 0.5rem;
+  --chart-1: hsl(171 78% 36%);
+  --chart-2: hsl(214 52% 30%);
+  --chart-3: hsl(35 92% 48%);
+  --chart-4: hsl(0 72% 52%);
+  --chart-5: hsl(206 80% 50%);
+}
+
+.dark {
+  --background: hsl(214 40% 7%);
+  --foreground: hsl(210 25% 94%);
+  --card: hsl(214 36% 10%);
+  --card-foreground: hsl(210 25% 94%);
+  --popover: hsl(214 36% 10%);
+  --popover-foreground: hsl(210 25% 94%);
+  --primary: hsl(210 30% 92%);
+  --primary-foreground: hsl(214 52% 14%);
+  --brand-accent: hsl(171 65% 46%);
+  --secondary: hsl(214 28% 16%);
+  --secondary-foreground: hsl(210 25% 94%);
+  --muted: hsl(214 28% 15%);
+  --muted-foreground: hsl(213 15% 65%);
+  --accent: hsl(173 40% 16%);
+  --accent-foreground: hsl(171 60% 70%);
+  --destructive: hsl(0 65% 55%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(152 50% 48%);
+  --warning: hsl(38 90% 56%);
+  --info: hsl(206 75% 60%);
+  --border: hsl(214 25% 20%);
+  --input: hsl(214 25% 24%);
+  --ring: hsl(171 65% 46%);
+  --chart-1: hsl(171 65% 46%);
+  --chart-2: hsl(210 50% 70%);
+  --chart-3: hsl(38 90% 56%);
+  --chart-4: hsl(0 65% 60%);
+  --chart-5: hsl(206 75% 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Tracking numbers and codes read best in a tabular monospace. */
+  .font-code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Printed labels: only the label sheet is printed. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Leaflet tiles must not inherit the app's dark background tint. */
+.leaflet-container {
+  background: var(--muted);
+  font: inherit;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion. Small, purposeful animations; all disabled when the user asks the
+ * system to reduce motion.
+ * ------------------------------------------------------------------------- */
+@keyframes ht-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ht-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes ht-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ht-pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes ht-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(30px, -20px) scale(1.08);
+  }
+}
+@keyframes ht-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ht-shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.ht-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ht-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+.ht-fade-up {
+  animation: ht-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ht-float {
+  animation: ht-float 5s ease-in-out infinite;
+}
+.ht-route {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: ht-draw 2.6s 0.4s ease-out forwards;
+}
+.ht-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ht-pulse-ring 2s ease-out infinite;
+}
+.ht-blob {
+  animation: ht-drift 14s ease-in-out infinite;
+}
+.ht-marquee {
+  animation: ht-marquee 30s linear infinite;
+}
+.ht-gradient-text {
+  background: linear-gradient(90deg, var(--brand-accent), hsl(196 80% 45%), var(--brand-accent));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ht-shine 6s linear infinite;
+}
+.ht-lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.ht-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -14px rgb(16 32 46 / 0.25);
+  border-color: color-mix(in srgb, var(--brand-accent) 45%, var(--border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ht-fade-up,
+  .ht-float,
+  .ht-blob,
+  .ht-marquee,
+  .ht-gradient-text,
+  .ht-pulse::after {
+    animation: none;
+  }
+  .ht-route {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .ht-lift:hover {
+    transform: none;
+  }
+}
+
+/* Slow zoom on the sign-in photo. */
+@keyframes ht-kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+.ht-kenburns {
+  animation: ht-kenburns 24s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ht-kenburns {
+    animation: none;
+  }
+}

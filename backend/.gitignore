@@ -1,0 +1,101 @@
+# compiled output
+/dist
+/node_modules
+/build
+
+# Logs
+# Anchored with a leading slash on purpose: a bare `logs` matches a directory
+# named `logs` at ANY depth, which silently excluded src/modules/logs/ from the
+# repo (and from the Docker build context) until 2026-09.
+/logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Environment — every .env* file holds secrets; only the blank templates are shared.
+.env
+.env.*
+!.env.example
+!.env.docker
+
+# Secrets and keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local runtime data: uploaded files (delivery proofs, signatures) and DB backups
+/var/
+/backups/
+*.dump
+*.sql.gz
+
+# Temp files
+*.swp
+*.swo
+*~
+.tmp/
+temp/
+
+# ── AI coding agent context & memory files ──────────────────────────────────
+# Per-developer assistant context, not shared project source.
+#
+# These patterns are deliberately UNANCHORED so they match at any depth
+# (docs/CLAUDE.md, src/modules/AGENTS.md, …). That is the opposite of the
+# /logs rule above, where the leading slash is load-bearing — do not "fix"
+# either one to match the other.
+
+# Claude Code
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Gemini CLI
+GEMINI.md
+.gemini/
+
+# OpenAI Codex CLI
+AGENTS.md
+.codex/
+
+# Cursor
+.cursorrules
+.cursorignore
+.cursor/
+
+# GitHub Copilot — only the instruction files; .github/ itself holds CI
+.github/copilot-instructions.md
+.github/instructions/
+
+# Windsurf
+.windsurfrules
+.windsurf/
+
+# Qwen Code
+QWEN.md
+.qwen/
+var/

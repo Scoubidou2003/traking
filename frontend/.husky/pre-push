@@ -1,0 +1,11 @@
+echo "🔍 Running pre-push checks..."
+
+# Run type checking
+echo "⚙️  Type checking..."
+npm run type-check
+
+# Run format check
+echo "✨ Checking code formatting..."
+npm run format:check
+
+echo "✅ All pre-push checks passed!"

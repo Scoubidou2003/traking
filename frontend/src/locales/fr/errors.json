@@ -1,0 +1,59 @@
+{
+  "title": "Une erreur s'est produite",
+  "subtitle": "Nous avons rencontré une erreur inattendue",
+  "categories": {
+    "NETWORK": {
+      "title": "Erreur de connexion",
+      "description": "Impossible de se connecter au serveur. Veuillez vérifier votre connexion Internet et réessayer."
+    },
+    "AUTH": {
+      "title": "Erreur d'authentification",
+      "description": "Vous devez être connecté pour accéder à cette ressource. Veuillez vous connecter et réessayer."
+    },
+    "VALIDATION": {
+      "title": "Requête invalide",
+      "description": "Les informations fournies sont invalides ou incomplètes. Veuillez vérifier votre saisie et réessayer."
+    },
+    "NOT_FOUND": {
+      "title": "Introuvable",
+      "description": "La ressource que vous recherchez est introuvable."
+    },
+    "SERVER": {
+      "title": "Erreur du serveur",
+      "description": "Nos serveurs rencontrent des problèmes. Veuillez réessayer plus tard."
+    },
+    "RUNTIME": {
+      "title": "Erreur d'application",
+      "description": "Une erreur inattendue s'est produite dans l'application. Nous travaillons à la résoudre."
+    },
+    "UNKNOWN": {
+      "title": "Erreur inattendue",
+      "description": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    }
+  },
+  "actions": {
+    "retry": "Réessayer",
+    "goHome": "Aller à l'accueil",
+    "goBack": "Retour",
+    "reload": "Recharger la page",
+    "login": "Se connecter"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page que vous recherchez n'existe pas ou a été déplacée.",
+    "dashboardTitle": "Tableau de bord introuvable",
+    "dashboardDescription": "La section du tableau de bord que vous recherchez n'existe pas.",
+    "authTitle": "Page introuvable",
+    "authDescription": "Cette page d'authentification n'existe pas."
+  },
+  "details": {
+    "technicalDetails": "Détails techniques",
+    "errorCode": "Code d'erreur",
+    "showDetails": "Afficher les détails",
+    "hideDetails": "Masquer les détails"
+  },
+  "recovery": {
+    "refreshSuggestion": "Si le problème persiste, essayez de rafraîchir la page.",
+    "contactSupport": "Si vous continuez à rencontrer des problèmes, veuillez contacter le support."
+  }
+}

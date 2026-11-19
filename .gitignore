@@ -1,0 +1,16 @@
+# Secrets: never commit an environment file (only the blank *.example templates).
+.env
+.env.*
+!.env.example
+!backend/.env.docker
+*.pem
+*.key
+
+# Dependencies, builds, runtime data
+node_modules/
+dist/
+.next/
+backend/var/
+backend/logs/
+backend/backups/
+*.log

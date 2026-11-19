@@ -1,0 +1,87 @@
+{
+  "app": {
+    "name": "NestJS Starter",
+    "welcome": "Welcome to NestJS Starter"
+  },
+  "errors": {
+    "internalServerError": "Internal server error",
+    "notFound": "Resource not found",
+    "unauthorized": "Unauthorized access",
+    "forbidden": "Forbidden access",
+    "badRequest": "Bad request",
+    "conflict": "Resource already exists",
+    "validationFailed": "Validation failed",
+    "tooManyRequests": "Too many requests, please try again later"
+  },
+  "validation": {
+    "isEmail": "Must be a valid email address",
+    "isString": "Must be a string",
+    "isNotEmpty": "Must not be empty",
+    "minLength": "Must be at least {min} characters long",
+    "maxLength": "Must be at most {max} characters long",
+    "isStrongPassword": "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character",
+    "matches": "Invalid format",
+    "isBoolean": "Must be a boolean value",
+    "isNumber": "Must be a number",
+    "min": "Must be at least {min}",
+    "max": "Must be at most {max}",
+    "isDate": "Must be a valid date"
+  },
+  "success": {
+    "created": "Created successfully",
+    "updated": "Updated successfully",
+    "deleted": "Deleted successfully",
+    "operationSuccessful": "Operation completed successfully"
+  },
+  "messages": {
+    "profileUpdated": "Profile updated."
+  },
+  "auth": {
+    "required": "Authentication required"
+  },
+  "database": {
+    "recordNotFound": "The requested record was not found",
+    "duplicateField": "A record with this {field} already exists",
+    "generic": "A database error occurred. Please try again later"
+  },
+  "users": {
+    "notFound": "Account not found",
+    "emailInUse": "Email already in use",
+    "superAdminCreateForbidden": "Only super admins can create another super admin",
+    "superAdminUpdateForbidden": "Only super admins can update another super admin",
+    "superAdminDeleteForbidden": "Only super admins can delete another super admin",
+    "superAdminManageForbidden": "Only super admins can manage another super admin",
+    "cannotDeleteSelf": "You cannot delete your own account",
+    "rolesDoNotExist": "One or more roles do not exist",
+    "superAdminGrantForbidden": "Only super admins can grant the SUPER_ADMIN role",
+    "insufficientRank": "You cannot manage a user with equal or higher privileges",
+    "cannotGrantHigherRole": "You cannot grant a role at or above your own privilege level"
+  },
+  "roles": {
+    "notFound": "Role not found",
+    "nameExists": "Role with this name already exists",
+    "systemImmutable": "System roles cannot be modified",
+    "systemUndeletable": "System roles cannot be deleted",
+    "systemPermsReadonly": "System role permissions are read-only",
+    "permissionsDoNotExist": "One or more permissions do not exist",
+    "cannotGrantPermission": "You cannot grant a permission you do not hold"
+  },
+  "permissions": {
+    "notFound": "Permission not found",
+    "nameExists": "Permission with this name already exists",
+    "systemUndeletable": "System permissions cannot be deleted"
+  },
+  "logs": {
+    "notArchived": "Key is not an archived log object"
+  },
+  "tenants": {
+    "notFound": "Tenant not found",
+    "slugExists": "A tenant with this slug already exists",
+    "contextRequired": "This operation requires an organization context"
+  },
+  "systemSettings": {
+    "notFound": "Setting not found",
+    "valueTypeMismatch": "Value does not match the declared type",
+    "systemImmutable": "A system setting cannot be deleted"
+  }
+}

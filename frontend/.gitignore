@@ -1,0 +1,143 @@
+# ---- Dependencies ----
+node_modules/
+.pnp
+.pnp.js
+
+# ---- Package manager lock files ----
+# package-lock.json is committed: Vercel installs exactly the locked versions.
+yarn.lock
+pnpm-lock.yaml
+.yarn/install-state.gz
+
+# ---- Next.js build output ----
+.next/
+/out/
+/build/
+
+# ---- Test coverage ----
+/coverage/
+
+# ---- Environment files ----
+.env
+.env.*
+!.env.example
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.staging
+.env.production
+.env.production.local
+
+# ---- TypeScript ----
+*.tsbuildinfo
+next-env.d.ts
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db
+*.pem
+
+# ---- Debug logs ----
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# ---- IDE / Editor ----
+.idea/
+.vscode/
+.zed/
+*.swp
+*.swo
+
+# ---- AI coding agents ----
+# Per-developer agent config, rules and generated instruction files. Each dev can
+# use whichever agent they like without it landing in the template.
+# Remove an entry if your team wants to commit shared rules for that agent.
+
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+# OpenAI Codex / cross-agent convention
+AGENTS.md
+.codex/
+
+# Cursor
+.cursor/
+.cursorrules
+.cursorignore
+.cursorindexingignore
+
+# GitHub Copilot (scoped — .github/workflows and scripts stay tracked)
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/chatmodes/
+
+# Windsurf / Codeium
+.windsurf/
+.windsurfrules
+.codeiumignore
+
+# Cline / Roo Code / Kilo Code
+.clinerules
+.clinerules/
+.roo/
+.roomodes
+.rooignore
+.kilocode/
+
+# Gemini CLI / Qwen Code
+GEMINI.md
+.gemini/
+QWEN.md
+.qwen/
+
+# Aider
+.aider*
+
+# Continue
+.continue/
+.continuerc.json
+
+# Amazon Q Developer
+.amazonq/
+
+# JetBrains Junie
+.junie/
+
+# Goose
+.goose/
+.goosehints
+
+# Sourcegraph Cody
+.cody/
+.sourcegraph/
+
+# Trae
+.trae/
+
+# Augment Code
+.augment/
+.augment-guidelines
+
+# OpenCode
+.opencode/
+opencode.json
+
+# Charm Crush
+.crush/
+CRUSH.md
+
+# Tabnine
+.tabnine/
+
+# ---- Misc ----
+.vercel
+.turbo/
+.swc/

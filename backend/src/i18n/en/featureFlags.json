@@ -1,0 +1,8 @@
+{
+  "notFound": "Feature flag not found",
+  "alreadyExists": "A feature flag with this key already exists",
+  "systemImmutable": "System feature flags cannot be deleted",
+  "disabled": "This feature is not available for your account",
+  "accountNotFound": "Account not found",
+  "overrideNotFound": "Override not found"
+}

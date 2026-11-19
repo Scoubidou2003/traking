@@ -1,0 +1,99 @@
+{
+  "agencies": {
+    "codeExists": "Une agence utilise déjà ce code",
+    "notFound": "Agence introuvable"
+  },
+  "couriers": {
+    "notFound": "Livreur introuvable",
+    "profileRequired": "Aucun profil livreur actif n'est associé à ce compte"
+  },
+  "customers": {
+    "notFound": "Client introuvable"
+  },
+  "recipients": {
+    "notFound": "Destinataire introuvable"
+  },
+  "events": {
+    "futureDate": "La date de l'événement ne peut pas être dans le futur",
+    "invalidDate": "La date est hors de la plage acceptée"
+  },
+  "locations": {
+    "tourNotInProgress": "La position ne peut être partagée que pendant une tournée en cours",
+    "trackingInactive": "Le partage de position n'est pas actif pour cette tournée",
+    "simulatorDisabled": "Le simulateur GPS est désactivé dans cet environnement",
+    "routingUnavailable": "Impossible de calculer un itinéraire routier pour le moment"
+  },
+  "members": {
+    "invalidRole": "Ce rôle ne peut pas être attribué ici",
+    "notSelf": "Vous ne pouvez pas modifier votre propre appartenance"
+  },
+  "organizations": {
+    "reasonRequired": "Un motif est obligatoire pour suspendre une entreprise"
+  },
+  "proofs": {
+    "badImage": "Format d'image non pris en charge",
+    "keyReused": "Cette clé d'idempotence a déjà servi pour un autre colis",
+    "missing": "Des preuves exigées par votre entreprise sont manquantes",
+    "notOutForDelivery": "Le colis doit être en cours de livraison",
+    "reasonRequired": "Indiquez pourquoi la livraison n'a pas eu lieu",
+    "tooLarge": "L'image est trop volumineuse",
+    "tourNotInProgress": "Reprenez votre tournée avant d'enregistrer une livraison"
+  },
+  "scans": {
+    "agencyRequired": "Sélectionnez l'agence",
+    "contextForbidden": "Vous ne pouvez pas effectuer ce type de scan",
+    "courierOnly": "Seul le livreur affecté peut charger le colis",
+    "invalidCode": "Ce code n'est pas un code colis valide",
+    "notAssigned": "Ce colis ne vous est pas affecté",
+    "notOutForDelivery": "Le colis n'est pas en cours de livraison",
+    "tourNotStarted": "Démarrez d'abord la tournée à laquelle appartient ce colis",
+    "unknown": "Colis inconnu"
+  },
+  "shipments": {
+    "cancelOutForDelivery": "Ramenez le colis à l'agence avant de l'annuler",
+    "concurrentUpdate": "Le colis a été modifié par quelqu'un d'autre. Rechargez puis réessayez.",
+    "deliveredNeedsProof": "La livraison ne peut être confirmée qu'avec une preuve de livraison",
+    "eventNotFound": "Événement introuvable",
+    "invalidTransition": "Ce changement de statut n'est pas autorisé ({from} → {to})",
+    "notAssignable": "Le colis ne peut pas être affecté dans son statut actuel",
+    "notAssigned": "Le colis n'est pas affecté",
+    "notFound": "Colis introuvable",
+    "outForDelivery": "Le colis est déjà en cours de livraison ; enregistrez le résultat ou ramenez-le d'abord à l'agence",
+    "recipientChoice": "Indiquez soit recipientId, soit recipient, pas les deux",
+    "terminal": "Ce colis est clôturé",
+    "terminalReadOnly": "Un colis clôturé ne peut plus être modifié"
+  },
+  "tours": {
+    "anotherInProgress": "Terminez votre tournée en cours avant d'en démarrer une autre",
+    "cancelWithParcels": "Des colis de cette tournée sont encore en cours de livraison",
+    "closed": "Cette tournée est clôturée",
+    "concurrentUpdate": "La tournée a été modifiée entre-temps. Rechargez puis réessayez.",
+    "courierMismatch": "La tournée appartient à un autre livreur",
+    "invalidTransition": "La tournée ne peut pas passer à ce statut maintenant",
+    "notFound": "Tournée introuvable",
+    "pendingStops": "Enregistrez le résultat de chaque colis avant de terminer la tournée ({count} restant(s))",
+    "reorderMismatch": "Le nouvel ordre doit contenir exactement les arrêts en attente",
+    "stopNotFound": "Ce colis ne fait pas partie de la tournée"
+  },
+  "tracking": {
+    "notFound": "Aucun colis ne correspond à ce numéro"
+  },
+  "recipientSpace": {
+    "verificationRequired": "Confirmez que vous êtes le destinataire pour voir le suivi en direct",
+    "expired": "Veuillez vous identifier à nouveau",
+    "tooManyRequests": "Vous avez déjà envoyé plusieurs demandes pour ce colis : contactez directement le transporteur."
+  },
+  "geo": {
+    "unavailable": "La recherche d'adresse est indisponible pour le moment",
+    "notFound": "Cette adresse est introuvable sur la carte : placez le colis à la main"
+  },
+  "requests": {
+    "notFound": "Demande introuvable",
+    "businessDetailsRequired": "Une demande de compte entreprise doit indiquer un numéro de téléphone et le nom de l'entreprise",
+    "notBusiness": "Seule une demande de compte entreprise peut être validée",
+    "rejected": "Cette demande a été refusée : elle ne peut plus être validée",
+    "platformAccount": "Cet e-mail appartient à un compte de la plateforme : il ne peut pas devenir propriétaire d'une entreprise",
+    "alreadyMember": "Cet e-mail appartient déjà à un membre de l'entreprise {organization}",
+    "notIndividual": "Ce compte a des rôles d'équipe : modifiez-le depuis la page des utilisateurs"
+  }
+}

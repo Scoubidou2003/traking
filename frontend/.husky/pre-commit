@@ -1,0 +1,9 @@
+echo "✨ Formatting..."
+npm run format
+git add -A
+
+echo "🧹 Linting..."
+npm run lint || exit 1
+
+echo "⚙️  Type checking (non-blocking)..."
+npm run type-check || echo "⚠️  TypeScript errors found — commit allowed, but please fix them."

@@ -1,0 +1,17 @@
+{
+  "appName": "myApp",
+  "loading": "Chargement...",
+  "error": "Une erreur s'est produite",
+  "retry": "Réessayer",
+  "back": "Retour",
+  "cancel": "Annuler",
+  "confirm": "Confirmer",
+  "save": "Enregistrer",
+  "delete": "Supprimer",
+  "edit": "Modifier",
+  "close": "Fermer",
+  "submit": "Soumettre",
+  "search": "Rechercher",
+  "noResults": "Aucun résultat trouvé",
+  "signOut": "Se déconnecter"
+}

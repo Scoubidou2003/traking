@@ -1,0 +1,2608 @@
+{
+  "info": {
+    "name": "NestJS Starter API — E2E",
+    "description": "Automated smoke test of every endpoint.\n\nRun order matters: Auth core flow first (captures {{accessToken}}, transparently handles the seeded super-admin's forced first-login password change), then admin CRUD chains (permission → role → account), users, audit, files, cleanup.\n\nThe '99 Manual — emailed token flows' folder is skipped unless the environment variable runManual=true, because those endpoints need a token/code delivered by email (preview mode prints an Ethereal URL in the server logs).\n\nNote: the whole /auth surface is rate-limited to 10 requests/min — the automated flow stays under that, but avoid re-running the Auth folder repeatedly within a minute.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "mustChangePassword",
+      "value": "false"
+    },
+    {
+      "key": "permissionId",
+      "value": ""
+    },
+    {
+      "key": "roleId",
+      "value": ""
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "fileId",
+      "value": ""
+    },
+    {
+      "key": "testUserEmail",
+      "value": ""
+    },
+    {
+      "key": "registerEmail",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 503 is environmental on constrained machines (memory_rss threshold);",
+                  "// the global exception filter reshapes that body, so just check the code.",
+                  "pm.test('Health responds (200 healthy or 503 degraded)', () => {",
+                  "  pm.expect([200, 503]).to.include(pm.response.code);",
+                  "  pm.expect(pm.response.json()).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Auth — core flow",
+      "item": [
+        {
+          "name": "POST /auth/login (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('login accepted (200)', () => pm.response.to.have.status(200));",
+                  "if (j.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "  pm.collectionVariables.set('mfaRequired', 'false');",
+                  "  if (j.user) pm.collectionVariables.set('mustChangePassword', String(j.user.mustChangePassword === true));",
+                  "} else {",
+                  "  pm.collectionVariables.set('mfaRequired', String(j.mfaRequired === true));",
+                  "  pm.collectionVariables.set('mfaToken', j.mfaToken || '');",
+                  "  pm.collectionVariables.set('mfaMethod', j.mfaMethod || '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login/mfa (complete challenge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/mfa",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "mfa"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaToken\": \"{{mfaToken}}\",\n  \"code\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('mfaRequired') !== 'true') { pm.execution.skipRequest(); }",
+                  "else if (pm.collectionVariables.get('mfaMethod') === 'EMAIL') { pm.collectionVariables.set('otp', pm.environment.get('mfaEmailCode') || ''); }\nelse { pm.collectionVariables.set('otp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('adminMfaSecret'))); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('MFA login returns 200 + accessToken', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a('string');",
+                  "});",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "if (j.user) pm.collectionVariables.set('mustChangePassword', String(j.user.mustChangePassword === true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/change-initial-password (first run only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-initial-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-initial-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{adminPassword}}\",\n  \"newPassword\": \"{{adminNewPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('mustChangePassword') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Initial password changed', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set('adminPassword', pm.variables.replaceIn('{{adminNewPassword}}'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login (re-login after change)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('mustChangePassword') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('login accepted (200)', () => pm.response.to.have.status(200));",
+                  "if (j.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "  pm.collectionVariables.set('mfaRequired', 'false');",
+                  "  if (j.user) pm.collectionVariables.set('mustChangePassword', String(j.user.mustChangePassword === true));",
+                  "} else {",
+                  "  pm.collectionVariables.set('mfaRequired', String(j.mfaRequired === true));",
+                  "  pm.collectionVariables.set('mfaToken', j.mfaToken || '');",
+                  "  pm.collectionVariables.set('mfaMethod', j.mfaMethod || '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login/mfa (re-login challenge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/mfa",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "mfa"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaToken\": \"{{mfaToken}}\",\n  \"code\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!(pm.collectionVariables.get('mustChangePassword') === 'true' && pm.collectionVariables.get('mfaRequired') === 'true')) { pm.execution.skipRequest(); }",
+                  "else if (pm.collectionVariables.get('mfaMethod') === 'EMAIL') { pm.collectionVariables.set('otp', pm.environment.get('mfaEmailCode') || ''); }\nelse { pm.collectionVariables.set('otp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('adminMfaSecret'))); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Re-login returns 200 + accessToken', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().accessToken).to.be.a('string'); });",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "pm.collectionVariables.set('mustChangePassword', 'false');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Me returns the admin account', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().email.toLowerCase()).to.eql(pm.variables.replaceIn('{{adminEmail}}').toLowerCase());",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh rotates the access token (cookie-based)', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().accessToken).to.be.a('string'); });",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"E2eTesting!2345\",\n  \"firstName\": \"E2e\",\n  \"lastName\": \"Register\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('registerEmail', `e2e.register.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register accepted (verification email queued)', () => { pm.expect([200, 201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Admin · Permissions",
+      "item": [
+        {
+          "name": "POST /permissions",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('e2eTag', String(Date.now()));"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.test('Permission created', () => pm.expect(pm.response.json().id).to.be.a('string'));",
+                  "  pm.collectionVariables.set('permissionId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.test('Permission already exists from a previous run (409)', () => pm.response.to.have.status(409));",
+                  "}",
+                  "pm.collectionVariables.set('permName', pm.response.json().name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"e2etest{{e2eTag}}:read\",\n  \"resource\": \"e2etest{{e2eTag}}\",\n  \"action\": \"read\",\n  \"description\": \"Created by the Postman e2e collection — safe to delete\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions"]
+            }
+          }
+        },
+        {
+          "name": "GET /permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Permissions list returns 200', () => pm.response.to.have.status(200));",
+                  "// Fallback: recover the id if create hit a 409 from an aborted previous run",
+                  "if (!pm.collectionVariables.get('permissionId')) {",
+                  "  const all = pm.response.json();",
+                  "  const rows = Array.isArray(all) ? all : (all.data || all.items || []);",
+                  "  const mine = rows.find(p => p.name && p.name.indexOf('e2etest') === 0);",
+                  "  if (mine) pm.collectionVariables.set('permissionId', mine.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions"]
+            }
+          }
+        },
+        {
+          "name": "GET /permissions/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Permission fetched by id', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get('permName'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/permissions/{{permissionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions", "{{permissionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Admin · Roles",
+      "item": [
+        {
+          "name": "POST /roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.test('Role created', () => pm.expect(pm.response.json().id).to.be.a('string'));",
+                  "  pm.collectionVariables.set('roleId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.test('Role already exists from a previous run (409)', () => pm.response.to.have.status(409));",
+                  "}",
+                  "pm.collectionVariables.set('roleName', pm.response.json().name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E_TEST_ROLE_{{e2eTag}}\",\n  \"description\": \"Created by the Postman e2e collection — safe to delete\",\n  \"permissionIds\": [\"{{permissionId}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            }
+          }
+        },
+        {
+          "name": "GET /roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Roles list returns 200', () => pm.response.to.have.status(200));",
+                  "if (!pm.collectionVariables.get('roleId')) {",
+                  "  const all = pm.response.json();",
+                  "  const rows = Array.isArray(all) ? all : (all.data || all.items || []);",
+                  "  const mine = rows.find(r => r.name && r.name.indexOf('E2E_TEST_ROLE') === 0);",
+                  "  if (mine) pm.collectionVariables.set('roleId', mine.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            }
+          }
+        },
+        {
+          "name": "GET /roles/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Role fetched with its permissions', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get('roleName'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /roles/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Role updated', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated by the Postman e2e collection\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT /roles/:id/permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Role permissions replaced', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissionIds\": [\"{{permissionId}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}", "permissions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Admin · Accounts",
+      "item": [
+        {
+          "name": "POST /users",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testUserEmail', `e2e.user.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Account created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().id).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('accountId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testUserEmail}}\",\n  \"firstName\": \"E2e\",\n  \"lastName\": \"User\",\n  \"roleIds\": [\"{{roleId}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "GET /users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accounts list returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Account fetched by id', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Account updated', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"E2eUpdated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT /users/:id/roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Account roles replaced', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleIds\": [\"{{roleId}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}", "roles"]
+            }
+          }
+        },
+        {
+          "name": "POST /users/:id/disable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Account disabled', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}/disable",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}", "disable"]
+            }
+          }
+        },
+        {
+          "name": "POST /users/:id/enable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Account re-enabled', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}/enable",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}", "enable"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Users",
+      "item": [
+        {
+          "name": "GET /users/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Own profile returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /users/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Own profile updated', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Updated by the Postman e2e collection\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            }
+          }
+        },
+        {
+          "name": "GET /users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Users directory returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The created USER may be filtered out of the public view until verified — accept 200 or 404",
+                  "pm.test('User lookup returns 200 (or 404 if the view filters unverified users)', () => {",
+                  "  pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Admin · Audit log",
+      "item": [
+        {
+          "name": "GET /admin/audit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Audit log returns 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/audit?page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "audit"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Files (needs S3 configured)",
+      "item": [
+        {
+          "name": "POST /files (upload)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  pm.test('File uploaded', () => pm.expect(pm.response.json().id).to.be.a('string'));",
+                  "  pm.collectionVariables.set('fileId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.test('Upload failed — S3 is probably not configured (got ' + pm.response.code + ')', () => {",
+                  "    pm.expect([400, 500, 502, 503]).to.include(pm.response.code);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/sample.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/files",
+              "host": ["{{baseUrl}}"],
+              "path": ["files"]
+            }
+          }
+        },
+        {
+          "name": "GET /files/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Own files list returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/files/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["files", "me"]
+            }
+          }
+        },
+        {
+          "name": "GET /files/:id/download",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (!pm.collectionVariables.get('fileId')) pm.execution.skipRequest();"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Presigned download URL returned', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/files/{{fileId}}/download",
+              "host": ["{{baseUrl}}"],
+              "path": ["files", "{{fileId}}", "download"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /files/:id",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["if (!pm.collectionVariables.get('fileId')) pm.execution.skipRequest();"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('File deleted', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('fileId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/files/{{fileId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["files", "{{fileId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Control plane · Auth (system admin)",
+      "item": [
+        {
+          "name": "POST /auth/login (system admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{sysAdminEmail}}\",\n  \"password\": \"{{sysAdminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('login accepted (200)', () => pm.response.to.have.status(200));",
+                  "if (j.accessToken) {",
+                  "  pm.collectionVariables.set('sysAccessToken', j.accessToken);",
+                  "  pm.collectionVariables.set('sysMfaRequired', 'false');",
+                  "  if (j.user) pm.collectionVariables.set('sysMustChangePassword', String(j.user.mustChangePassword === true));",
+                  "} else {",
+                  "  pm.collectionVariables.set('sysMfaRequired', String(j.mfaRequired === true));",
+                  "  pm.collectionVariables.set('sysMfaToken', j.mfaToken || '');",
+                  "  pm.collectionVariables.set('sysMfaMethod', j.mfaMethod || '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login/mfa (complete challenge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/mfa",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "mfa"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaToken\": \"{{sysMfaToken}}\",\n  \"code\": \"{{sysOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "if (pm.collectionVariables.get('sysMfaRequired') !== 'true') { pm.execution.skipRequest(); }",
+                  "else { pm.collectionVariables.set('sysOtp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('sysAdminMfaSecret'))); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('MFA login returns 200 + accessToken', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().accessToken).to.be.a('string');",
+                  "});",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('sysAccessToken', j.accessToken);",
+                  "if (j.user) pm.collectionVariables.set('sysMustChangePassword', String(j.user.mustChangePassword === true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/change-initial-password (first run only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-initial-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-initial-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{sysAdminPassword}}\",\n  \"newPassword\": \"{{sysAdminNewPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "if (pm.collectionVariables.get('sysMustChangePassword') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Initial password changed', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set('sysAdminPassword', pm.variables.replaceIn('{{sysAdminNewPassword}}'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login (re-login after change)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{sysAdminEmail}}\",\n  \"password\": \"{{sysAdminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "if (pm.collectionVariables.get('sysMustChangePassword') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('login accepted (200)', () => pm.response.to.have.status(200));",
+                  "if (j.accessToken) {",
+                  "  pm.collectionVariables.set('sysAccessToken', j.accessToken);",
+                  "  pm.collectionVariables.set('sysMfaRequired', 'false');",
+                  "  if (j.user) pm.collectionVariables.set('sysMustChangePassword', String(j.user.mustChangePassword === true));",
+                  "} else {",
+                  "  pm.collectionVariables.set('sysMfaRequired', String(j.mfaRequired === true));",
+                  "  pm.collectionVariables.set('sysMfaToken', j.mfaToken || '');",
+                  "  pm.collectionVariables.set('sysMfaMethod', j.mfaMethod || '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login/mfa (re-login challenge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/mfa",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "mfa"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaToken\": \"{{sysMfaToken}}\",\n  \"code\": \"{{sysOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "if (!(pm.collectionVariables.get('sysMustChangePassword') === 'true' && pm.collectionVariables.get('sysMfaRequired') === 'true')) { pm.execution.skipRequest(); }",
+                  "else { pm.collectionVariables.set('sysOtp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('sysAdminMfaSecret'))); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Re-login returns 200 + accessToken', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().accessToken).to.be.a('string'); });",
+                  "pm.collectionVariables.set('sysAccessToken', pm.response.json().accessToken);",
+                  "pm.collectionVariables.set('sysMustChangePassword', 'false');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Control plane · Tenants",
+      "item": [
+        {
+          "name": "POST /auth/step-up (system admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/step-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "step-up"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{sysAdminPassword}}\",\n  \"code\": \"{{sysOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "pm.collectionVariables.set('sysOtp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('sysAdminMfaSecret')));",
+                  "// 2FA is opt-in: with no authenticator secret, step up with the password alone.",
+                  "if (!pm.collectionVariables.get('sysOtp')) { pm.request.body.update(JSON.stringify({ password: pm.environment.get('sysAdminPassword') })); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Step-up returns 200', () => pm.response.to.have.status(200));",
+                  "// The signed `stepup` cookie is stored in newman's cookie jar and",
+                  "// sent automatically on the @StepUp-protected mutations below."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tenants (create)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenants",
+              "host": ["{{baseUrl}}"],
+              "path": ["tenants"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E Tenant\",\n  \"slug\": \"{{tenantSlug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "pm.collectionVariables.set('tenantSlug', 'e2e-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tenant created (201)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tenantId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tenants (403 without step-up)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenants",
+              "host": ["{{baseUrl}}"],
+              "path": ["tenants"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No StepUp\",\n  \"slug\": \"{{tenantSlugNo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "// Clear the step-up cookie so this mutation is denied.",
+                  "const jar = pm.cookies.jar();",
+                  "jar.clear(pm.environment.get('baseUrl'), function () {});",
+                  "pm.collectionVariables.set('tenantSlugNo', 'e2e-nostepup-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Denied without step-up (403 STEP_UP_REQUIRED)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().errorCode).to.eql('STEP_UP_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/step-up (re-arm for update/delete)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/step-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "step-up"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{sysAdminPassword}}\",\n  \"code\": \"{{sysOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "pm.collectionVariables.set('sysOtp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('sysAdminMfaSecret')));",
+                  "// 2FA is opt-in: with no authenticator secret, step up with the password alone.",
+                  "if (!pm.collectionVariables.get('sysOtp')) { pm.request.body.update(JSON.stringify({ password: pm.environment.get('sysAdminPassword') })); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Step-up returns 200', () => pm.response.to.have.status(200));",
+                  "// The signed `stepup` cookie is stored in newman's cookie jar and",
+                  "// sent automatically on the @StepUp-protected mutations below."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tenants/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tenants/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tenants", "{{tenantId}}"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Get tenant (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /tenants/:id (deactivate)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenants/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tenants", "{{tenantId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Tenant updated (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /tenants/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tenants/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tenants", "{{tenantId}}"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Tenant deleted (204)', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Control plane · Feature Flags",
+      "item": [
+        {
+          "name": "POST /auth/step-up (for flag mutations)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/step-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "step-up"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{sysAdminPassword}}\",\n  \"code\": \"{{sysOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "pm.collectionVariables.set('sysOtp', (function(){var CryptoJS=require('crypto-js');return function(secret){if(!secret)return '';var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',bits='';secret.replace(/=+$/,'').toUpperCase().replace(/\\s/g,'').split('').forEach(function(ch){var v=A.indexOf(ch);if(v>=0)bits+=v.toString(2).padStart(5,'0');});var bytes=[];for(var i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.substr(i,8),2));function toWA(arr){var w=[];for(var i=0;i<arr.length;i++)w[i>>>2]|=(arr[i]&0xff)<<(24-(i%4)*8);return CryptoJS.lib.WordArray.create(w,arr.length);}var counter=Math.floor(Date.now()/1000/30),cb=[];for(var i=7;i>=0;i--){cb[i]=counter&0xff;counter=Math.floor(counter/256);}var hmac=CryptoJS.HmacSHA1(toWA(cb),toWA(bytes)),hw=hmac.words,hb=[];for(var i=0;i<20;i++)hb[i]=(hw[i>>>2]>>>(24-(i%4)*8))&0xff;var o=hb[19]&0x0f;var bin=((hb[o]&0x7f)<<24)|((hb[o+1]&0xff)<<16)|((hb[o+2]&0xff)<<8)|(hb[o+3]&0xff);return (bin%1000000).toString().padStart(6,'0');};})()(pm.environment.get('sysAdminMfaSecret')));",
+                  "// 2FA is opt-in: with no authenticator secret, step up with the password alone.",
+                  "if (!pm.collectionVariables.get('sysOtp')) { pm.request.body.update(JSON.stringify({ password: pm.environment.get('sysAdminPassword') })); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Step-up returns 200', () => pm.response.to.have.status(200));",
+                  "// The signed `stepup` cookie is stored in newman's cookie jar and",
+                  "// sent automatically on the @StepUp-protected mutations below."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /features/definitions (create)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/features/definitions",
+              "host": ["{{baseUrl}}"],
+              "path": ["features", "definitions"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{flagKey}}\",\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "pm.collectionVariables.set('flagKey', 'beta-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Flag created (201)', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /features/definitions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/features/definitions",
+              "host": ["{{baseUrl}}"],
+              "path": ["features", "definitions"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('List flags (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /features/definitions/:key/overrides (beta for one user)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/features/definitions/{{flagKey}}/overrides",
+              "host": ["{{baseUrl}}"],
+              "path": ["features", "definitions", "{{flagKey}}", "overrides"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{accountId}}\",\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }",
+                  "if (!pm.collectionVariables.get('accountId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Override set (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /features/definitions/:key (cascades overrides)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/features/definitions/{{flagKey}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["features", "definitions", "{{flagKey}}"]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sysAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('sysAdminEmail')) { pm.execution.skipRequest(); return; }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Flag deleted (204)', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Cleanup",
+      "item": [
+        {
+          "name": "DELETE /users/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Test account deleted', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('accountId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{accountId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /roles/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Test role deleted', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('roleId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /permissions/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Test permission deleted', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('permissionId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/permissions/{{permissionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["permissions", "{{permissionId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logged out', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 Manual — emailed token flows",
+      "description": "These endpoints need a token/code delivered by email (or SMS). With EMAIL_PREVIEW_MODE=true the server logs print an Ethereal preview URL for every email — grab the code/token there, fill manualEmail / manualToken / manualCode in the environment, set runManual=true, and run this folder.\n\nReminder: /auth is throttled at 10 requests/min.",
+      "item": [
+        {
+          "name": "POST /auth/resend-verification",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Always 200 (silent)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{manualEmail}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "resend-verification"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/verify-email/code",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Email verified', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{manualEmail}}\",\n  \"code\": \"{{manualCode}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email/code",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-email", "code"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/verify-email/link",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Email verified', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{manualToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email/link",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-email", "link"]
+            }
+          }
+        },
+        {
+          "name": "GET /auth/verify-email?token=…",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Email verified', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email?token={{manualToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-email"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{manualToken}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/request-password-reset",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Always 200 (silent)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{manualEmail}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/request-password-reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "request-password-reset"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Password reset', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{manualToken}}\",\n  \"newPassword\": \"E2eTesting!2345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "reset-password"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login/request-otp",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 200 when the account has OTP login enabled; 4xx otherwise",
+                  "pm.test('OTP requested (account must have loginMethod OTP or BOTH)', () => {",
+                  "  pm.expect([200, 400, 401, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{manualEmail}}\",\n  \"channel\": \"EMAIL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/request-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "request-otp"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login/verify-otp",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OTP login returns tokens', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{manualEmail}}\",\n  \"code\": \"{{manualCode}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login/verify-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login", "verify-otp"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/change-password",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Manual only — changing the admin password here would invalidate the session mid-run",
+                  "if (pm.environment.get('runManual') !== 'true') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Password changed', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{adminPassword}}\",\n  \"newPassword\": \"{{adminNewPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-password"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": []
+}

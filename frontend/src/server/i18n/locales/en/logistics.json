@@ -1,0 +1,99 @@
+{
+  "agencies": {
+    "codeExists": "An agency with this code already exists",
+    "notFound": "Agency not found"
+  },
+  "couriers": {
+    "notFound": "Courier not found",
+    "profileRequired": "No active courier profile is linked to this account"
+  },
+  "customers": {
+    "notFound": "Customer not found"
+  },
+  "recipients": {
+    "notFound": "Recipient not found"
+  },
+  "events": {
+    "futureDate": "The event date cannot be in the future",
+    "invalidDate": "The date is outside the accepted window"
+  },
+  "locations": {
+    "tourNotInProgress": "Location can only be shared during a tour in progress",
+    "trackingInactive": "Location sharing is not active for this tour",
+    "simulatorDisabled": "The GPS simulator is disabled in this environment",
+    "routingUnavailable": "No road route could be computed right now"
+  },
+  "members": {
+    "invalidRole": "This role cannot be granted here",
+    "notSelf": "You cannot change your own membership"
+  },
+  "organizations": {
+    "reasonRequired": "A reason is required to suspend an organization"
+  },
+  "proofs": {
+    "badImage": "Unsupported image format",
+    "keyReused": "This idempotency key was used for another parcel",
+    "missing": "Some proofs required by your company are missing",
+    "notOutForDelivery": "The parcel must be out for delivery",
+    "reasonRequired": "Give the reason the delivery did not happen",
+    "tooLarge": "The image is too large",
+    "tourNotInProgress": "Resume your tour before recording a delivery"
+  },
+  "scans": {
+    "agencyRequired": "Select the agency",
+    "contextForbidden": "You cannot perform this kind of scan",
+    "courierOnly": "Only the assigned courier can load the parcel",
+    "invalidCode": "This code is not a valid parcel code",
+    "notAssigned": "This parcel is not assigned to you",
+    "notOutForDelivery": "The parcel is not out for delivery",
+    "tourNotStarted": "Start the tour this parcel belongs to first",
+    "unknown": "Unknown parcel"
+  },
+  "shipments": {
+    "cancelOutForDelivery": "Bring the parcel back to the hub before cancelling it",
+    "concurrentUpdate": "The shipment was modified by someone else. Reload and try again.",
+    "deliveredNeedsProof": "Delivery can only be confirmed with a proof of delivery",
+    "eventNotFound": "Event not found",
+    "invalidTransition": "This status change is not allowed ({from} → {to})",
+    "notAssignable": "The shipment cannot be assigned in its current status",
+    "notAssigned": "The shipment is not assigned",
+    "notFound": "Shipment not found",
+    "outForDelivery": "The parcel is already out for delivery; record the outcome or bring it back to the hub first",
+    "recipientChoice": "Provide either recipientId or recipient, not both",
+    "terminal": "This shipment is closed",
+    "terminalReadOnly": "A closed shipment can no longer be edited"
+  },
+  "tours": {
+    "anotherInProgress": "Finish your current tour before starting another one",
+    "cancelWithParcels": "Parcels are still out for delivery in this tour",
+    "closed": "This tour is closed",
+    "concurrentUpdate": "The tour was modified meanwhile. Reload and try again.",
+    "courierMismatch": "The tour belongs to another courier",
+    "invalidTransition": "This tour cannot change to that status now",
+    "notFound": "Tour not found",
+    "pendingStops": "Record the outcome of every parcel before completing the tour ({count} left)",
+    "reorderMismatch": "The new order must contain exactly the pending stops",
+    "stopNotFound": "This shipment is not in the tour"
+  },
+  "tracking": {
+    "notFound": "No parcel matches this number"
+  },
+  "recipientSpace": {
+    "verificationRequired": "Please confirm you are the recipient to see live tracking",
+    "expired": "Please verify again",
+    "tooManyRequests": "You have already sent several requests for this parcel: please contact the carrier directly."
+  },
+  "geo": {
+    "unavailable": "Address search is unavailable right now",
+    "notFound": "This address could not be found on the map: place the parcel by hand"
+  },
+  "requests": {
+    "notFound": "Request not found",
+    "businessDetailsRequired": "A business account request needs a phone number and a company name",
+    "notBusiness": "Only a business account request can be approved",
+    "rejected": "This request was rejected: it cannot be approved",
+    "platformAccount": "This email belongs to a platform account: it cannot own a company",
+    "alreadyMember": "This email already belongs to a member of the company {organization}",
+    "notIndividual": "This account has staff roles: change it from the users page instead"
+  }
+}

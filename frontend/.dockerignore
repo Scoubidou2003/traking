@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.github
+.husky
+coverage
+docs
+
+# Never bake local env files into the image — NEXT_PUBLIC_* values are supplied
+# at container start and read at runtime by next-runtime-env.
+.env
+.env.*
+!.env.example

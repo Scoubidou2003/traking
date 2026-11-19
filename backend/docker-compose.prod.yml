@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: nestjs-starter-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD (openssl rand -hex 24)}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - nestjs-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # No published port: only the containers of this network reach the database.
+
+  # NestJS Application (Production)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: nestjs-starter-app-prod
+    restart: always
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?schema=public
+      # Required: routes are served under /{API_PREFIX}/v{API_VERSION}
+      API_VERSION: ${API_VERSION:-1}
+    # Loopback only: the public entry point is the HTTPS reverse proxy (nginx).
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    networks:
+      - nestjs-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && node dist/main"
+    # Liveness only. /health/ready would restart the container over a database
+    # outage, which a restart cannot fix. Exec form with the absolute node path
+    # because the distroless production image has no shell.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          '/nodejs/bin/node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/v${API_VERSION:-1}/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    # Resource limits (adjust based on your needs)
+    # NOTE: keep HEALTH_MEMORY_HEAP_MB / HEALTH_MEMORY_RSS_MB below this limit,
+    # or the container is OOM-killed before memory_rss ever reports down. The
+    # module defaults (512/768MB) assume a larger limit than the 512M here.
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  # Nginx Reverse Proxy (Optional)
+  nginx:
+    image: nginx:alpine
+    container_name: nestjs-starter-nginx
+    restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_CERT_DIR:-./ssl}:/etc/nginx/ssl:ro
+    ports:
+      - '80:80'
+      - '443:443'
+    networks:
+      - nestjs-network
+    depends_on:
+      - app
+    profiles:
+      - with-nginx
+
+  # Automatic database backups (scripts/db-backup.sh): a pg_dump every
+  # BACKUP_INTERVAL_HOURS (default 24), kept BACKUP_KEEP_DAYS days (default 14),
+  # written to ${BACKUP_DIR:-./backups}. Copy that folder off the server too.
+  db-backup:
+    image: postgres:15-alpine
+    container_name: nestjs-starter-db-backup
+    restart: always
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+      BACKUP_DIR: /backups
+      BACKUP_LOOP_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./scripts/db-backup.sh:/usr/local/bin/db-backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    entrypoint: ['sh', '/usr/local/bin/db-backup.sh']
+    networks:
+      - nestjs-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  nestjs-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

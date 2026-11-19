@@ -1,0 +1,8 @@
+{
+  "notFound": "Indicateur de fonctionnalité introuvable",
+  "alreadyExists": "Un indicateur de fonctionnalité avec cette clé existe déjà",
+  "systemImmutable": "Les indicateurs de fonctionnalité système ne peuvent pas être supprimés",
+  "disabled": "Cette fonctionnalité n'est pas disponible pour votre compte",
+  "accountNotFound": "Compte introuvable",
+  "overrideNotFound": "Dérogation introuvable"
+}

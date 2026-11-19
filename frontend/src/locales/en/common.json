@@ -1,0 +1,17 @@
+{
+  "appName": "myApp",
+  "loading": "Loading...",
+  "error": "Something went wrong",
+  "retry": "Retry",
+  "back": "Back",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "submit": "Submit",
+  "search": "Search",
+  "noResults": "No results found",
+  "signOut": "Sign out"
+}

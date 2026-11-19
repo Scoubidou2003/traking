@@ -1,0 +1,59 @@
+{
+  "title": "Something went wrong",
+  "subtitle": "We encountered an unexpected error",
+  "categories": {
+    "NETWORK": {
+      "title": "Connection Error",
+      "description": "Unable to connect to the server. Please check your internet connection and try again."
+    },
+    "AUTH": {
+      "title": "Authentication Error",
+      "description": "You need to be logged in to access this resource. Please log in and try again."
+    },
+    "VALIDATION": {
+      "title": "Invalid Request",
+      "description": "The information provided is invalid or incomplete. Please check your input and try again."
+    },
+    "NOT_FOUND": {
+      "title": "Not Found",
+      "description": "The resource you're looking for could not be found."
+    },
+    "SERVER": {
+      "title": "Server Error",
+      "description": "Our servers are experiencing issues. Please try again later."
+    },
+    "RUNTIME": {
+      "title": "Application Error",
+      "description": "An unexpected error occurred in the application. We're working on fixing it."
+    },
+    "UNKNOWN": {
+      "title": "Unexpected Error",
+      "description": "An unexpected error occurred. Please try again."
+    }
+  },
+  "actions": {
+    "retry": "Try Again",
+    "goHome": "Go to Home",
+    "goBack": "Go Back",
+    "reload": "Reload Page",
+    "login": "Log In"
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "description": "The page you're looking for doesn't exist or has been moved.",
+    "dashboardTitle": "Dashboard Not Found",
+    "dashboardDescription": "The dashboard section you're looking for doesn't exist.",
+    "authTitle": "Page Not Found",
+    "authDescription": "This authentication page doesn't exist."
+  },
+  "details": {
+    "technicalDetails": "Technical Details",
+    "errorCode": "Error Code",
+    "showDetails": "Show Details",
+    "hideDetails": "Hide Details"
+  },
+  "recovery": {
+    "refreshSuggestion": "If the problem persists, try refreshing the page.",
+    "contactSupport": "If you continue to experience issues, please contact support."
+  }
+}
