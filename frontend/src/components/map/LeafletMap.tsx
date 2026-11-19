@@ -55,17 +55,22 @@ const TONE: Record<NonNullable<MapMarker['tone']>, { color: string; fill: string
 };
 
 /**
- * Frames the points once, then leaves the user's zoom alone on refreshes:
- * it reframes only when a marker leaves the visible area (a moving courier).
+ * Frames the points, then leaves the user's zoom alone on refreshes: it
+ * reframes when a marker leaves the visible area (a moving courier) or when
+ * the set of markers changes (e.g. a new search), not when they just move.
  */
 function FitBounds({ points, markers }: { points: [number, number][]; markers: MapMarker[] }) {
   const map = useMap();
-  const framed = useRef(false);
+  const framedFor = useRef<string | null>(null);
   useEffect(() => {
     if (points.length === 0) return;
+    const ids = markers
+      .map(m => m.id)
+      .sort()
+      .join('|');
     const outside = markers.some(m => !map.getBounds().contains([m.latitude, m.longitude]));
-    if (framed.current && !outside) return;
-    framed.current = true;
+    if (framedFor.current === ids && !outside) return;
+    framedFor.current = ids;
     if (points.length === 1) map.setView(points[0], 14);
     else map.fitBounds(points, { padding: [40, 40], maxZoom: 15 });
   }, [map, points, markers]);
