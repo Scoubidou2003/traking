@@ -1,0 +1,20 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { parseEnum } from '@/server/http/pipes';
+import { LogsService } from '@/server/modules/logs/logs.service';
+import { LogArchiveTypeParam } from '@/server/modules/logs/dto/archive-type';
+
+/** GET /api/v1/logs/archives — backend: LogsController.listArchives. */
+export const GET = route({
+  id: 'LogsController.listArchives',
+  path: '/api/v1/logs/archives',
+  access: { permissions: ['logs:read'] },
+  doc: { tag: 'Logs' },
+  handler: ({ query }) => {
+    const type =
+      query.type === undefined
+        ? LogArchiveTypeParam.application
+        : parseEnum(LogArchiveTypeParam, query.type)!;
+    return inject(LogsService).listArchives(type);
+  },
+});
