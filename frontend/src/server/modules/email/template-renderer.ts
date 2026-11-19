@@ -1,8 +1,7 @@
 import { Injectable } from '@/server/core/nest';
 import * as handlebars from 'handlebars';
-import * as fs from 'fs';
-import * as path from 'path';
 import { LoggerService } from '@/server/logging/logger';
+import { EMAIL_TEMPLATES } from './templates.generated';
 
 /**
  * Compiles and caches Handlebars email templates. Extracted from EmailService
@@ -11,15 +10,7 @@ import { LoggerService } from '@/server/logging/logger';
  */
 @Injectable()
 export class TemplateRenderer {
-  /**
-   * Resolved from __dirname, not from `process.cwd()/src`. nest-cli.json copies
-   * `modules/email/templates/**` into `dist`, and the production image ships
-   * only `dist` — a cwd+`src` path resolves to a directory that does not exist
-   * there, so every templated email threw "Template not found". __dirname is
-   * `src/modules/email` under ts-node/Jest and `dist/modules/email` in the
-   * built image, and the templates sit beside it in both.
-   */
-  private readonly templatesPath = path.join(__dirname, 'templates');
+  /** Compiled templates, by name. */
   private readonly cache = new Map<string, handlebars.TemplateDelegate>();
 
   constructor(private readonly logger: LoggerService) {
@@ -31,11 +22,13 @@ export class TemplateRenderer {
     try {
       let compiled = this.cache.get(templateName);
       if (!compiled) {
-        const templatePath = path.join(this.templatesPath, `${templateName}.hbs`);
-        if (!fs.existsSync(templatePath)) {
+        // Embedded at build time (templates/*.hbs → templates.generated.ts):
+        // a serverless bundle has no template files on disk.
+        const source = EMAIL_TEMPLATES[templateName];
+        if (source === undefined) {
           throw new Error(`Template not found: ${templateName}`);
         }
-        compiled = handlebars.compile(fs.readFileSync(templatePath, 'utf-8'));
+        compiled = handlebars.compile(source);
         this.cache.set(templateName, compiled);
       }
       return compiled(context);

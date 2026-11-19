@@ -14,7 +14,8 @@
     "prepare": "husky",
     "test": "jest",
     "db:generate": "prisma generate",
-    "test:e2e": "jest --config test/e2e/jest-e2e.config.js --runInBand --forceExit"
+    "test:e2e": "jest --config test/e2e/jest-e2e.config.js --runInBand --forceExit",
+    "email:templates": "node scripts/build-email-templates.mjs"
   },
   "keywords": [],
   "author": "",

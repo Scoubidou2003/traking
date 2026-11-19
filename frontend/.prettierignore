@@ -8,3 +8,4 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 .env*
+src/server/modules/email/templates.generated.ts

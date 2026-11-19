@@ -3,7 +3,8 @@ import prettierConfig from 'eslint-config-prettier';
 
 const eslintConfig = [
   {
-    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'],
+    // Tests follow the conventions of the backend they come from (not linted there either).
+    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', '**/__tests__/**', 'test/**'],
   },
   ...nextCoreWebVitals,
   prettierConfig,
