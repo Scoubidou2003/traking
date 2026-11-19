@@ -11,7 +11,8 @@ export const GET = route({
   doc: {
     tag: 'Health',
     summary: 'Full health check',
-    description: 'Every indicator, critical and optional (database, memory, storage, smtp). For diagnosis — page on /health/ready instead.',
+    description:
+      'Every indicator, critical and optional (database, memory, storage, smtp). For diagnosis — page on /health/ready instead.',
   },
   handler: async () => {
     const { httpStatus, summary } = await inject(HealthService).check();

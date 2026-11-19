@@ -1,0 +1,18 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { parseUUID } from '@/server/http/pipes';
+import { LogisticsPermission as P } from '@/server/common/authz/logistics-rbac';
+import { MembersService } from '@/server/modules/organizations/members.service';
+import { UpdateMemberDto } from '@/server/modules/organizations/dto/organizations.dto';
+
+/** PATCH /api/v1/organizations/current/members/:userId — backend: CurrentOrganizationController.updateMember. */
+export const PATCH = route<UpdateMemberDto>({
+  id: 'CurrentOrganizationController.updateMember',
+  path: '/api/v1/organizations/current/members/:userId',
+  access: { permissions: [P.MEMBERS_MANAGE] },
+  params: { userId: parseUUID },
+  body: UpdateMemberDto,
+  doc: { tag: 'Organization' },
+  handler: ({ params, body, user }) =>
+    inject(MembersService).update(params.userId as string, body, user!),
+});

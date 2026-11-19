@@ -5,7 +5,11 @@ import { countriesService } from '@/server/modules/countries/countries.service';
 export const GET = route({
   id: 'CountriesController.list',
   path: '/api/v1/countries',
-  doc: { tag: 'Countries', summary: 'All countries with calling code, trunk prefix, postal-code usage, currency and time zone' },
+  doc: {
+    tag: 'Countries',
+    summary:
+      'All countries with calling code, trunk prefix, postal-code usage, currency and time zone',
+  },
   public: true,
   handler: ({ query, lang, headers }) => {
     headers.set('Cache-Control', 'public, max-age=86400');

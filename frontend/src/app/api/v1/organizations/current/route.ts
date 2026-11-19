@@ -1,0 +1,24 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { LogisticsPermission as P } from '@/server/common/authz/logistics-rbac';
+import { OrganizationsService } from '@/server/modules/organizations/organizations.service';
+import { UpdateCurrentOrganizationDto } from '@/server/modules/organizations/dto/organizations.dto';
+
+/** GET /api/v1/organizations/current — backend: CurrentOrganizationController.current. */
+export const GET = route({
+  id: 'CurrentOrganizationController.current',
+  path: '/api/v1/organizations/current',
+  access: { permissions: [P.ORG_READ] },
+  doc: { tag: 'Organization' },
+  handler: ({ user }) => inject(OrganizationsService).current(user!),
+});
+
+/** PATCH /api/v1/organizations/current — backend: CurrentOrganizationController.update. */
+export const PATCH = route<UpdateCurrentOrganizationDto>({
+  id: 'CurrentOrganizationController.update',
+  path: '/api/v1/organizations/current',
+  access: { permissions: [P.ORG_MANAGE] },
+  body: UpdateCurrentOrganizationDto,
+  doc: { tag: 'Organization' },
+  handler: ({ body, user }) => inject(OrganizationsService).updateCurrent(body, user!),
+});
