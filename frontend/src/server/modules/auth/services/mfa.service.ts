@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'crypto';
+import { kv } from '@/server/core/kv';
 import { Injectable } from '@/server/core/nest';
 import { ConfigService } from '@/server/config';
 import { MfaCodePurpose, MfaMethod } from '@prisma/client';
@@ -64,11 +65,33 @@ interface MfaFlags {
  *   encrypted at rest and stays "pending" — stored while the method is still
  *   EMAIL — until the first valid code confirms it.
  */
+/** Remembers an accepted time step for a few windows (codes are valid ±1 step). */
+const TOTP_STEP_TTL_MS = 10 * 60_000;
+const ACCEPT_NEWER_STEP = `
+local last = tonumber(redis.call('GET', KEYS[1]) or '-1')
+if tonumber(ARGV[1]) <= last then return 0 end
+redis.call('SET', KEYS[1], ARGV[1], 'PX', ARGV[2])
+return 1`;
+
+/** Atomically records `step` as the user's last accepted TOTP step if it is newer. */
+async function acceptNewerTotpStep(userId: string, step: number): Promise<boolean> {
+  const key = `totp-step:${userId}`;
+  const accepted = await kv().eval<number>(
+    ACCEPT_NEWER_STEP,
+    [key],
+    [step, TOTP_STEP_TTL_MS],
+    async () => {
+      const last = (await kv().get<number>(key)) ?? -1;
+      if (step <= last) return 0;
+      await kv().set(key, step, TOTP_STEP_TTL_MS);
+      return 1;
+    }
+  );
+  return accepted === 1;
+}
+
 @Injectable()
 export class MfaService {
-  /** Last accepted TOTP time step per user (replay protection). */
-  private readonly lastTotpStep = new Map<string, number>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
@@ -223,12 +246,12 @@ export class MfaService {
     return consumed.count === 1;
   }
 
-  private checkTotp(
+  private async checkTotp(
     userId: string,
     code: string,
     encrypted: string | null,
     opts: { consume?: boolean } = {}
-  ): boolean {
+  ): Promise<boolean> {
     if (!encrypted) {
       throw new BadRequestException(
         t('auth.mfa.notEnrolled', 'MFA is not set up for this account')
@@ -243,13 +266,13 @@ export class MfaService {
       throw new UnauthorizedException(t('auth.mfa.verifyFailed', 'Could not verify the code'));
     }
     // Anti-replay: an authenticator code is accepted once. A later attempt must
-    // carry a code from a newer 30-s window. (In memory: per API instance.)
+    // carry a code from a newer 30-s window. Shared by every server instance
+    // (server/core/kv) and checked atomically, so a replay cannot slip through
+    // on another instance.
     const step = this.matchStep(code, secret);
     if (step === null) return false;
     if (opts.consume === false) return true;
-    if (step <= (this.lastTotpStep.get(userId) ?? -1)) return false;
-    this.lastTotpStep.set(userId, step);
-    return true;
+    return acceptNewerTotpStep(userId, step);
   }
 
   // ---------------------------------------------------------------------------
@@ -314,7 +337,7 @@ export class MfaService {
     }
     // Enrolment proves the app is set up; it is not a sign-in, so it does not
     // consume the time window (anti-replay applies to logins and step-ups).
-    if (!this.checkTotp(userId, code, user.mfaSecret, { consume: false })) {
+    if (!(await this.checkTotp(userId, code, user.mfaSecret, { consume: false }))) {
       throw new BadRequestException(t('auth.mfa.invalidCode', 'Invalid authentication code'));
     }
     await this.prisma.user.update({

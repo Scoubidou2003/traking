@@ -1,5 +1,7 @@
 import './providers';
 import { inject } from './core/di';
+import { isSharedKv } from './core/kv';
+import { SharedThrottleStore, setThrottleStore } from './http/throttle';
 import { AuditService } from './modules/audit/audit.service';
 import { FilesService } from './modules/storage/files/files.service';
 
@@ -13,6 +15,8 @@ let done = false;
 export function bootstrapServer(): void {
   if (done) return;
   done = true;
+  // Serverless: rate-limit counters must be shared by every instance.
+  if (isSharedKv()) setThrottleStore(new SharedThrottleStore());
   inject(AuditService);
   inject(FilesService);
 }

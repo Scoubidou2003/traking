@@ -1,3 +1,4 @@
+import { kv } from '@/server/core/kv';
 import { HttpStatus, Injectable } from '@/server/core/nest';
 import { ConfigService } from '@/server/config';
 import { createHmac, timingSafeEqual } from 'crypto';
@@ -94,11 +95,9 @@ function blur(p: { latitude: number; longitude: number }) {
 
 @Injectable()
 export class PublicServicesService {
-  /**
-   * Failed recipient verifications per shipment (in-memory, per instance).
-   * Combined with the per-IP throttle it caps guessing of the 4-digit code.
-   */
-  private readonly failures = new Map<string, number[]>();
+  // Failed recipient verifications per shipment are kept in the shared store
+  // (see verifyRecipient): combined with the per-IP throttle they cap guessing
+  // of the 4-digit code.
   private readonly secret: string;
 
   constructor(
@@ -347,7 +346,12 @@ export class PublicServicesService {
     const shipment = await this.loadByNumber(rawNumber);
     const key = shipment.id;
     const now = Date.now();
-    const recent = (this.failures.get(key) ?? []).filter(at => now - at < FAILED_WINDOW_MS);
+    // Shared by every server instance (server/core/kv): the cap must hold
+    // whichever instance answers.
+    const failuresKey = `recipient-failures:${key}`;
+    const recent = ((await kv().get<number[]>(failuresKey)) ?? []).filter(
+      at => now - at < FAILED_WINDOW_MS
+    );
     if (recent.length >= MAX_FAILED_VERIFICATIONS) {
       throw new BusinessRuleException(
         t('logistics.recipientSpace.tooManyAttempts', 'Too many attempts. Try again later.'),
@@ -362,12 +366,12 @@ export class PublicServicesService {
     // file, only its last 4 digits prove the identity.
     const ok = phoneTail ? given === phoneTail : !!postal && given === postal;
     if (!ok) {
-      this.failures.set(key, [...recent, now]);
+      await kv().set(failuresKey, [...recent, now], FAILED_WINDOW_MS);
       throw new UnprocessableEntityException(
         t('logistics.recipientSpace.badCode', 'This code does not match the parcel')
       );
     }
-    this.failures.delete(key);
+    await kv().del(failuresKey);
     return { token: this.sign(shipment.id), expiresInSeconds: TOKEN_TTL_SECONDS };
   }
 

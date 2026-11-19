@@ -1,4 +1,5 @@
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
+import { kv } from '../core/kv';
 import { config } from '../config';
 
 /**
@@ -92,6 +93,66 @@ export class MemoryThrottleStore implements ThrottleStore {
   /** Test hook. */
   clear(): void {
     this.records.clear();
+  }
+}
+
+/**
+ * The same algorithm in Redis, atomically (one Lua script per hit), so every
+ * serverless instance shares the counters — the in-memory store is per
+ * instance. Hit expirations live in a sorted set, the window and block in a hash.
+ */
+const INCREMENT_SCRIPT = `
+local now = tonumber(ARGV[1]); local ttl = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3]); local block = tonumber(ARGV[4])
+local h = KEYS[1]; local z = KEYS[2]
+if redis.call('EXISTS', h) == 0 then
+  redis.call('HSET', h, 'expiresAt', now + ttl, 'blockExpiresAt', 0, 'isBlocked', 0)
+end
+redis.call('ZREMRANGEBYSCORE', z, '-inf', now)
+local expiresAt = tonumber(redis.call('HGET', h, 'expiresAt'))
+local tte = math.ceil((expiresAt - now) / 1000)
+if tte <= 0 then
+  expiresAt = now + ttl
+  redis.call('HSET', h, 'expiresAt', expiresAt)
+  tte = math.ceil((expiresAt - now) / 1000)
+end
+local isBlocked = tonumber(redis.call('HGET', h, 'isBlocked'))
+local blockAt = tonumber(redis.call('HGET', h, 'blockExpiresAt'))
+if isBlocked == 1 and math.ceil((blockAt - now) / 1000) <= 0 then
+  isBlocked = 0
+  redis.call('HSET', h, 'isBlocked', 0)
+  redis.call('DEL', z)
+end
+if isBlocked == 0 then redis.call('ZADD', z, now + ttl, ARGV[5]) end
+local hits = redis.call('ZCARD', z)
+if hits > limit and isBlocked == 0 then
+  isBlocked = 1
+  blockAt = now + block
+  redis.call('HSET', h, 'isBlocked', 1, 'blockExpiresAt', blockAt)
+end
+local keep = math.max(ttl, blockAt - now) + 1000
+redis.call('PEXPIRE', h, keep)
+redis.call('PEXPIRE', z, keep)
+return { hits, tte, isBlocked, math.ceil((blockAt - now) / 1000) }`;
+
+export class SharedThrottleStore implements ThrottleStore {
+  async increment(
+    key: string,
+    ttlMs: number,
+    limit: number,
+    blockDurationMs: number
+  ): Promise<ThrottleResult> {
+    const fallback = new MemoryThrottleStore();
+    const [totalHits, timeToExpire, isBlocked, timeToBlockExpire] = await kv().eval<number[]>(
+      INCREMENT_SCRIPT,
+      [`throttle:${key}`, `throttle:${key}:hits`],
+      [Date.now(), ttlMs, limit, blockDurationMs, randomUUID()],
+      async () => {
+        const r = await fallback.increment(key, ttlMs, limit, blockDurationMs);
+        return [r.totalHits, r.timeToExpire, r.isBlocked ? 1 : 0, r.timeToBlockExpire];
+      }
+    );
+    return { totalHits, timeToExpire, isBlocked: isBlocked === 1, timeToBlockExpire };
   }
 }
 
