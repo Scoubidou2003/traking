@@ -1,0 +1,17 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { TrackingService } from '@/server/modules/tracking/tracking.service';
+
+/** GET /api/v1/tracking/:trackingNumber — backend: TrackingController.lookup. */
+export const GET = route({
+  id: 'TrackingController.lookup',
+  path: '/api/v1/tracking/:trackingNumber',
+  public: true,
+  throttle: { limit: 30, ttl: 60_000 },
+  doc: { tag: 'Public tracking' },
+  handler: ({ params, headers }) => {
+    headers.set('Cache-Control', 'no-store');
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return inject(TrackingService).lookup((params.trackingNumber as string).slice(0, 40));
+  },
+});

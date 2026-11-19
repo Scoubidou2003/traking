@@ -10,6 +10,7 @@ import { AuditService } from '../modules/audit/audit.service';
 import type { AuditMeta } from '../modules/audit/decorators/audit.decorator';
 import type { RouteDoc } from '../openapi/registry';
 import { startAudit } from './audit';
+import { isMultipart, parseMultipart, type MultipartSpec } from './multipart';
 import { toServiceRequest, type Request } from './request';
 import { resolveRequestLanguage } from '../i18n/translate';
 import { logger } from '../logging/logger';
@@ -74,6 +75,8 @@ export interface RouteContext<TBody, TQuery, TParams extends RouteParams> {
   request: Request;
   /** Extra response headers (e.g. Set-Cookie, Cache-Control). */
   headers: Headers;
+  /** Uploaded files, by field (routes declaring `multipart`). */
+  files: Record<string, Express.Multer.File[]>;
 }
 
 export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
@@ -106,6 +109,8 @@ export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
    * body/query validation as Nest ran a handler's parameters in order.
    */
   params?: Record<string, (value: unknown) => unknown>;
+  /** multipart/form-data upload (backend: FileInterceptor / FileFieldsInterceptor). */
+  multipart?: MultipartSpec;
   body?: DtoClass<TBody & object>;
   query?: DtoClass<TQuery & object>;
   /** Success status (backend: `@HttpCode`). Default 201 for POST, else 200. */
@@ -166,11 +171,12 @@ function serialize(result: unknown, status: number, headers: Headers): Response 
   }
   // Nest's Express adapter: nil → empty body, object → JSON, anything else → text.
   if (result === undefined || result === null) return new Response(null, { status, headers });
+  // Express keeps a Content-Type the handler already set (backend: @Header).
   if (typeof result === 'object') {
-    headers.set('Content-Type', 'application/json; charset=utf-8');
+    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json; charset=utf-8');
     return new Response(JSON.stringify(result), { status, headers });
   }
-  headers.set('Content-Type', 'text/html; charset=utf-8');
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'text/html; charset=utf-8');
   return new Response(String(result), { status, headers });
 }
 
@@ -237,6 +243,13 @@ export function route<
         const audit = startAudit(def.audit, request, user);
         let result: unknown;
         try {
+          // The upload interceptor ran inside the audit, before the pipes.
+          let files: Record<string, Express.Multer.File[]> = {};
+          if (def.multipart && isMultipart(req)) {
+            const parsed = await parseMultipart(req, def.multipart);
+            body = parsed.body;
+            files = parsed.files;
+          }
           for (const [name, pipe] of Object.entries(def.params ?? {})) {
             (params as Record<string, unknown>)[name] = pipe(params[name]);
           }
@@ -253,6 +266,7 @@ export function route<
             lang,
             request,
             headers,
+            files,
           });
         } catch (err) {
           audit?.failure(err);

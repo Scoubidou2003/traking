@@ -1,0 +1,16 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { parseUUID } from '@/server/http/pipes';
+import { LogisticsPermission as P } from '@/server/common/authz/logistics-rbac';
+import { ToursService } from '@/server/modules/tours/tours.service';
+
+/** POST /api/v1/tours/:id/resume — backend: ToursController.resume. */
+export const POST = route({
+  id: 'ToursController.resume',
+  path: '/api/v1/tours/:id/resume',
+  access: { permissions: [P.COURIER_SELF] },
+  status: 200,
+  params: { id: parseUUID },
+  doc: { tag: 'Tours' },
+  handler: ({ params, user }) => inject(ToursService).resume(params.id as string, user!),
+});

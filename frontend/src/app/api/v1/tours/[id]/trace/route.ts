@@ -1,0 +1,15 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { parseUUID } from '@/server/http/pipes';
+import { LogisticsPermission as P } from '@/server/common/authz/logistics-rbac';
+import { LocationsService } from '@/server/modules/locations/locations.service';
+
+/** GET /api/v1/tours/:id/trace — backend: LocationsController.trace. */
+export const GET = route({
+  id: 'LocationsController.trace',
+  path: '/api/v1/tours/:id/trace',
+  access: { permissions: [P.LOCATIONS_HISTORY] },
+  params: { id: parseUUID },
+  doc: { tag: 'Locations' },
+  handler: ({ params, user }) => inject(LocationsService).tourTrace(params.id as string, user!),
+});
