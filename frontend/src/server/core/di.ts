@@ -80,6 +80,17 @@ export class Container {
       else if (typeof token === 'function') instance = this.construct(token as Constructor<T>);
       else throw new Error(`Nothing provides ${nameOf(token)}`);
       this.instances.set(token, instance);
+      // NestJS lifecycle: onModuleInit once the provider exists.
+      const init = (instance as { onModuleInit?: () => unknown }).onModuleInit;
+      if (typeof init === 'function') {
+        const result = init.call(instance);
+        if (result instanceof Promise) {
+          result.catch(err => {
+            // eslint-disable-next-line no-console
+            console.error(`onModuleInit of ${nameOf(token)} failed:`, err);
+          });
+        }
+      }
       return instance;
     } finally {
       this.resolving.delete(token);

@@ -44,6 +44,7 @@
   ],
   "exclude": [
     "node_modules",
+    "test",
     ".next/dev/types/validator.ts"
   ]
 }

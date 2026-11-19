@@ -32,28 +32,51 @@ function byPath(source: unknown, path: string): unknown {
   return cur;
 }
 
+/** Values changed at runtime with `set()` (kept apart from the factory's tree). */
+const overrides: Record<string, unknown> = {};
+
+function setByPath(target: Record<string, unknown>, path: string, value: unknown): void {
+  const parts = path.split('.');
+  let cur = target;
+  for (const part of parts.slice(0, -1)) {
+    if (cur[part] === null || typeof cur[part] !== 'object') cur[part] = {};
+    cur = cur[part] as Record<string, unknown>;
+  }
+  cur[parts[parts.length - 1]] = value;
+}
+
 /**
- * Same lookup order as `@nestjs/config`'s ConfigService.get: the validated
- * environment, then `process.env`, then the `configuration()` tree by dotted
- * path; `defaultValue` when all are undefined.
+ * Same lookup order as `@nestjs/config`'s ConfigService.get: the configuration
+ * tree by dotted path (with `set()` values), then the validated environment,
+ * then `process.env`; `defaultValue` when all are undefined.
  */
 export class ConfigService {
   // `any` by default, as @nestjs/config: callers type the value they read.
-
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   get<T = any>(path: string, defaultValue?: T): T {
     const { validated: env, internal: tree } = load();
+    const fromOverride = byPath(overrides, path);
+    if (fromOverride !== undefined) return fromOverride as T;
+    const fromTree = byPath(tree, path);
+    if (fromTree !== undefined) return fromTree as T;
     const fromValidated = env[path];
     if (fromValidated !== undefined) return fromValidated as T;
     const fromProcess = process.env[path];
     if (fromProcess !== undefined) return fromProcess as T;
-    const fromTree = byPath(tree, path);
-    return (fromTree === undefined ? defaultValue : fromTree) as T;
+    return defaultValue as T;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getOrThrow<T = any>(path: string): T {
     const value = this.get<T>(path);
     if (value === undefined) throw new TypeError(`Configuration key "${path}" does not exist`);
     return value;
+  }
+
+  /** Changes a value at runtime (as @nestjs/config: also mirrored to process.env). */
+  set<T = unknown>(path: string, value: T): void {
+    setByPath(overrides, path, value);
+    process.env[path] = String(value);
   }
 }
 
@@ -63,4 +86,5 @@ export const config = new ConfigService();
 export function resetConfigForTests(): void {
   validated = null;
   internal = null;
+  for (const key of Object.keys(overrides)) delete overrides[key];
 }

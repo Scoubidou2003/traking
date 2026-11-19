@@ -1,6 +1,16 @@
 import 'reflect-metadata';
 import { randomUUID } from 'crypto';
-import type { NextRequest } from 'next/server';
+import { after, type NextRequest } from 'next/server';
+import { runGuards, type RouteAccess } from '../auth/guards';
+import { bootstrapServer } from '../bootstrap';
+import type { RequestUser } from '../common/authz/types';
+import { inject } from '../core/di';
+import { settle as settleEvents } from '../core/events';
+import { AuditService } from '../modules/audit/audit.service';
+import type { AuditMeta } from '../modules/audit/decorators/audit.decorator';
+import type { RouteDoc } from '../openapi/registry';
+import { startAudit } from './audit';
+import { toServiceRequest, type Request } from './request';
 import { resolveRequestLanguage } from '../i18n/translate';
 import { logger } from '../logging/logger';
 import { clientIp, normalizeIp } from './client-ip';
@@ -50,21 +60,18 @@ const SLOW_REQUEST_MS = 1000;
 
 export type RouteParams = Record<string, string | string[]>;
 
-/** What the authentication step hands to the handler (filled in by the auth module). */
-export interface RequestPrincipal {
-  user?: { id: string } & Record<string, unknown>;
-}
-
 export interface RouteContext<TBody, TQuery, TParams extends RouteParams> {
   req: NextRequest;
   body: TBody;
   query: TQuery;
   params: TParams;
   /** Authenticated user (undefined on public routes). */
-  user: RequestPrincipal['user'];
+  user: RequestUser | undefined;
   ip: string;
   requestId: string;
   lang: string;
+  /** The request as the backend services expect it (audit, request typing). */
+  request: Request;
   /** Extra response headers (e.g. Set-Cookie, Cache-Control). */
   headers: Headers;
 }
@@ -75,30 +82,26 @@ export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
    * "<Controller>-<handler>", e.g. 'AuthController.login'.
    */
   id: string;
+  /**
+   * Route pattern, Express style (e.g. /api/v1/shipments/:id): the audit
+   * trail derives the resource from it and /docs documents it.
+   */
+  path: string;
   /** No authentication (backend: `@Public()`). */
   public?: boolean;
-  /** Route-specific options read by the authenticator (permissions, ownership, step-up…). */
-  auth?: Record<string, unknown>;
+  /** Authorization (backend: permission / ownership / step-up… decorators). */
+  access?: RouteAccess;
+  /** Audit trail: override (backend: `@Audit(meta)`) or `false` (backend: `@NoAudit()`). */
+  audit?: AuditMeta | false;
   /** `false` = never limited (backend: `@SkipThrottle()`). */
   throttle?: ThrottleOverride | false;
   body?: DtoClass<TBody & object>;
   query?: DtoClass<TQuery & object>;
   /** Success status (backend: `@HttpCode`). Default 201 for POST, else 200. */
   status?: number;
+  /** OpenAPI: summary of the operation and its tag (backend: @ApiOperation / @ApiTags). */
+  doc?: RouteDoc;
   handler: (ctx: RouteContext<TBody, TQuery, TParams>) => Promise<unknown> | unknown;
-}
-
-export type Authenticator = (
-  req: NextRequest,
-  route: { id: string; public: boolean; auth?: Record<string, unknown> },
-  ip: string
-) => Promise<RequestPrincipal>;
-
-let authenticator: Authenticator | null = null;
-
-/** Installed by the auth module: JWT, password-change, IP allowlist, step-up, permissions… */
-export function setRequestAuthenticator(fn: Authenticator): void {
-  authenticator = fn;
 }
 
 function urlOf(req: NextRequest): { url: URL; path: string } {
@@ -143,9 +146,15 @@ async function readBody(req: NextRequest): Promise<unknown> {
 }
 
 function serialize(result: unknown, status: number, headers: Headers): Response {
+  // A handler streaming or sending a file builds its own Response: add ours.
+  if (result instanceof Response) {
+    headers.forEach((value, key) => {
+      if (!result.headers.has(key)) result.headers.set(key, value);
+    });
+    return result;
+  }
   // Nest's Express adapter: nil → empty body, object → JSON, anything else → text.
   if (result === undefined || result === null) return new Response(null, { status, headers });
-  if (result instanceof Response) return result;
   if (typeof result === 'object') {
     headers.set('Content-Type', 'application/json; charset=utf-8');
     return new Response(JSON.stringify(result), { status, headers });
@@ -168,8 +177,10 @@ export function route<
     for (const [k, v] of Object.entries(HELMET_HEADERS)) headers.set(k, v);
 
     return requestContextStorage.run({ requestId, lang }, async () => {
-      let user: RequestPrincipal['user'];
+      let user: RequestUser | undefined;
       let body: unknown;
+      let request: Request | undefined;
+      let pastGuards = false;
       const params = ((await segment?.params) ?? {}) as TParams;
       const query = queryObject(url);
       let ip = '';
@@ -188,33 +199,52 @@ export function route<
           for (const [k, v] of Object.entries(r.headers)) headers.set(k, v);
         }
 
-        if (authenticator) {
-          ({ user } = await authenticator(
-            req,
-            { id: def.id, public: !!def.public, auth: def.auth },
-            ip
-          ));
-        } else if (!def.public) {
-          throw new Error(`No authenticator installed for protected route ${def.id}`);
-        }
-
-        const validBody = def.body ? await validateDto(def.body, body) : body;
-        const validQuery = def.query ? await validateDto(def.query, query) : query;
-
-        const result = await def.handler({
+        bootstrapServer();
+        user = await runGuards({
           req,
-          body: validBody as TBody,
-          query: validQuery as TQuery,
-          params,
-          user,
+          isPublic: !!def.public,
+          access: def.access ?? {},
           ip,
-          requestId,
-          lang,
-          headers,
+          params,
         });
+        pastGuards = true;
+        request = toServiceRequest({
+          method: req.method,
+          url,
+          headers: req.headers,
+          ip,
+          routePath: def.path,
+          params,
+          user: user as unknown as Request['user'],
+        });
+
+        // AuditInterceptor wraps validation (pipes) and the handler.
+        const audit = startAudit(def.audit, request, user);
+        let result: unknown;
+        try {
+          const validBody = def.body ? await validateDto(def.body, body) : body;
+          const validQuery = def.query ? await validateDto(def.query, query) : query;
+          result = await def.handler({
+            req,
+            body: validBody as TBody,
+            query: validQuery as TQuery,
+            params,
+            user,
+            ip,
+            requestId,
+            lang,
+            request,
+            headers,
+          });
+        } catch (err) {
+          audit?.failure(err);
+          throw err;
+        }
+        audit?.success(result);
         const status = def.status ?? (req.method === 'POST' ? 201 : 200);
         const response = serialize(result, status, headers);
         finish(req.method, path, response.status, started, user?.id);
+        keepAliveForBackgroundWork();
         return response;
       } catch (exception) {
         const {
@@ -233,16 +263,38 @@ export function route<
         });
         for (const [k, v] of Object.entries(extra)) headers.set(k, v);
         headers.set('Content-Type', 'application/json; charset=utf-8');
-        const duration = Date.now() - started;
-        logger.error(
-          `Request failed: ${req.method} ${path} after ${duration}ms - ${(exception as Error)?.message}`,
-          (exception as Error)?.stack,
-          'Performance'
-        );
+        if (pastGuards) {
+          // PerformanceInterceptor: only requests that reached the handler.
+          const duration = Date.now() - started;
+          logger.error(
+            `Request failed: ${req.method} ${path} after ${duration}ms - ${(exception as Error)?.message}`,
+            (exception as Error)?.stack,
+            'Performance'
+          );
+        }
+        keepAliveForBackgroundWork();
         return new Response(JSON.stringify(errorBody), { status, headers });
       }
     });
   };
+}
+
+/**
+ * Work started by the request and not awaited (event listeners, audit rows,
+ * notifications) must finish even though the response is sent: on Vercel the
+ * function stays alive until it settles (Next's `after()`).
+ */
+function keepAliveForBackgroundWork(): void {
+  const work = async () => {
+    await settleEvents();
+    await inject(AuditService).flush();
+  };
+  try {
+    after(work);
+  } catch {
+    // Outside a Next request (tests): let it run on its own.
+    void work();
+  }
 }
 
 function finish(method: string, path: string, status: number, started: number, userId?: string) {
