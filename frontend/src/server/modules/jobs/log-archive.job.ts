@@ -21,7 +21,7 @@ export class LogArchiveJob {
    * Daily at 02:00 — archive application logs older than the retention
    * window to storage, then delete the live rows.
    */
-  @Cron(CronExpression.EVERY_DAY_AT_2AM)
+  @Cron(CronExpression.EVERY_DAY_AT_2AM, { name: 'log-archive' })
   async run(): Promise<void> {
     const days = this.configService.get<number>('LOG_ARCHIVE_AFTER_DAYS', 30);
     const cutoff = new Date(Date.now() - days * 86400_000);

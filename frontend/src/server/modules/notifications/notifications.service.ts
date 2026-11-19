@@ -80,8 +80,13 @@ export class NotificationsService {
       if (settings.notifications.sms && shipment.recipient.phone) {
         rows.push(this.row(event, NotificationChannel.SMS, shipment.recipient.phone, payload));
       }
-      if (rows.length)
+      if (rows.length) {
         await this.prisma.notification.createMany({ data: rows, skipDuplicates: true });
+        // Serverless: no 30-second timer between requests. Deliver now, while
+        // the request's background work is kept alive; the per-minute cron
+        // retries what fails.
+        await this.dispatch();
+      }
     } catch (err) {
       this.logger.error(
         `Failed to enqueue notifications: ${(err as Error).message}`,

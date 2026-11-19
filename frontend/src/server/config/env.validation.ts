@@ -246,6 +246,13 @@ export class EnvironmentVariables {
   @IsEmail({}, { message: 'CONTACT_INBOX_EMAIL must be an email address' })
   CONTACT_INBOX_EMAIL?: string;
 
+  // --- Scheduled jobs (Vercel Cron) -----------------------------------------
+  /** Vercel Cron authenticates its calls to /api/cron/* with this secret. */
+  @ValidateIf(env => !!process.env.VERCEL && isProdLike(env))
+  @IsString()
+  @MinLength(32, { message: 'CRON_SECRET must be set to at least 32 characters on Vercel' })
+  CRON_SECRET?: string;
+
   // --- Logging --------------------------------------------------------------
   @IsOptional()
   @IsIn(['error', 'warn', 'info', 'http', 'verbose', 'debug', 'silly'], {

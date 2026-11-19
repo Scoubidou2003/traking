@@ -6,8 +6,7 @@ import type { Constructor } from './di';
  * Serverless: nothing runs in the background between requests. Each job is
  * registered here and run by Vercel Cron, which calls
  * GET /api/cron/<name> on the schedule declared in vercel.json (authenticated
- * with CRON_SECRET). `npm run cron:check` verifies vercel.json matches this
- * registry. Vercel's finest schedule is one minute.
+ * with CRON_SECRET). src/server/jobs/__tests__ verifies vercel.json matches this registry. Vercel's finest schedule is one minute.
  */
 export enum CronExpression {
   EVERY_30_SECONDS = '*/30 * * * * *',
@@ -28,11 +27,11 @@ export interface CronJob {
 
 const jobs = new Map<string, CronJob>();
 
-export function Cron(expression: string, options: { name?: string } = {}): MethodDecorator {
+/** `name` is required: it is the job's URL, and class names are minified in production. */
+export function Cron(expression: string, options: { name: string }): MethodDecorator {
   return (target, key) => {
     const cls = (target as { constructor: Constructor }).constructor;
-    const name = options.name ?? `${cls.name}.${String(key)}`;
-    jobs.set(name, { name, expression, cls, method: String(key) });
+    jobs.set(options.name, { name: options.name, expression, cls, method: String(key) });
   };
 }
 

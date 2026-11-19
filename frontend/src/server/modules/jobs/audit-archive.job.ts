@@ -22,7 +22,7 @@ export class AuditArchiveJob {
    * storage (without deleting) and stamp archivedAt so we don't ship
    * them twice.
    */
-  @Cron('30 2 * * *')
+  @Cron('30 2 * * *', { name: 'audit-archive' })
   async archive(): Promise<void> {
     const days = this.configService.get<number>('AUDIT_ARCHIVE_AFTER_DAYS', 30);
     const cutoff = new Date(Date.now() - days * 86400_000);
@@ -79,7 +79,7 @@ export class AuditArchiveJob {
    * Daily at 03:00 — delete audit rows older than the retention window
    * that have already been archived.
    */
-  @Cron('0 3 * * *')
+  @Cron('0 3 * * *', { name: 'audit-purge' })
   async purge(): Promise<void> {
     const days = this.configService.get<number>('AUDIT_RETENTION_DAYS', 90);
     const cutoff = new Date(Date.now() - days * 86400_000);

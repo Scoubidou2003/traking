@@ -39,6 +39,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cookie": "0.7.2",
+    "cron": "4.4.0",
     "handlebars": "4.7.10",
     "jsonwebtoken": "9.0.3",
     "jsqr": "^1.4.0",

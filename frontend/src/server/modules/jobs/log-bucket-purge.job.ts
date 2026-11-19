@@ -27,7 +27,7 @@ export class LogBucketPurgeJob {
   ) {}
 
   // Daily at 03:30, after the archive jobs (02:00 / 02:30) have run.
-  @Cron('30 3 * * *')
+  @Cron('30 3 * * *', { name: 'log-bucket-purge' })
   async run(): Promise<void> {
     const days = this.configService.get<number>('LOG_ARCHIVE_BUCKET_RETENTION_DAYS', 365);
     const cutoff = Date.now() - days * 86400_000;
