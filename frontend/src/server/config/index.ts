@@ -18,6 +18,13 @@ function load(): { validated: Record<string, unknown>; internal: Configuration }
       string,
       unknown
     >;
+    // Vercel's file system is read-only and per instance: files must go to S3.
+    if (process.env.VERCEL && process.env.STORAGE_PROVIDER === 'local') {
+      throw new Error(
+        'Invalid environment configuration — the application cannot start.\n' +
+          '  - STORAGE_PROVIDER must be s3 on Vercel (local storage needs a writable disk)\n'
+      );
+    }
     internal = configuration();
   }
   return { validated, internal };

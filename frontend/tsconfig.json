@@ -46,6 +46,7 @@
     "node_modules",
     "test",
     "**/__tests__/**",
+    "prisma",
     ".next/dev/types/validator.ts"
   ]
 }

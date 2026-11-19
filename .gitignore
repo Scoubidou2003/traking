@@ -11,6 +11,7 @@ node_modules/
 dist/
 .next/
 backend/var/
+frontend/var/
 backend/logs/
 backend/backups/
 *.log
