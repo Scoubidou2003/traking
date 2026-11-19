@@ -17,8 +17,9 @@ export type Constructor<T = unknown> = new (...args: any[]) => T;
 export type AbstractConstructor<T = unknown> = abstract new (...args: any[]) => T;
 export type Token<T = unknown> = Constructor<T> | AbstractConstructor<T> | string | symbol;
 
-const INJECT_TOKENS = Symbol('di:inject-tokens');
-const OPTIONAL_PARAMS = Symbol('di:optional-params');
+// Registered symbols: stable across Next's dev hot reloads (the container outlives a reload).
+const INJECT_TOKENS = Symbol.for('hexatrace:di:inject-tokens');
+const OPTIONAL_PARAMS = Symbol.for('hexatrace:di:optional-params');
 
 /** Marks a class as a service (backend: @Injectable()). Metadata only. */
 export function Injectable(): ClassDecorator {

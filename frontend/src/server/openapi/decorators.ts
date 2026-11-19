@@ -28,7 +28,7 @@ export interface ApiPropertyOptions {
   [key: string]: unknown;
 }
 
-export const API_PROPERTIES = Symbol('openapi:properties');
+export const API_PROPERTIES = Symbol.for('hexatrace:openapi:properties');
 
 function addProperty(target: object, key: string | symbol, options: ApiPropertyOptions): void {
   const cls = (target as { constructor: Constructor }).constructor;
@@ -64,7 +64,7 @@ export function ApiPropertyOptional(options: ApiPropertyOptions = {}): PropertyD
 }
 
 /** Extra schemas to document (backend: @ApiExtraModels). */
-export const EXTRA_MODELS = Symbol('openapi:extra-models');
+export const EXTRA_MODELS = Symbol.for('hexatrace:openapi:extra-models');
 export function ApiExtraModels(...models: Constructor[]): ClassDecorator & MethodDecorator {
   return ((target: object) => {
     const existing: Constructor[] = Reflect.getOwnMetadata(EXTRA_MODELS, target) ?? [];
@@ -73,7 +73,7 @@ export function ApiExtraModels(...models: Constructor[]): ClassDecorator & Metho
 }
 
 /** Documented 200 response of an operation (backend: @ApiOkResponse). */
-export const API_OK_RESPONSE = Symbol('openapi:ok-response');
+export const API_OK_RESPONSE = Symbol.for('hexatrace:openapi:ok-response');
 export function ApiOkResponse(
   options: Record<string, unknown> = {}
 ): MethodDecorator & ClassDecorator {
