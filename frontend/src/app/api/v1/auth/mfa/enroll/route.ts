@@ -1,0 +1,14 @@
+import { inject } from '@/server/core/di';
+import { route } from '@/server/http/route';
+import { MfaService } from '@/server/modules/auth/services/mfa.service';
+
+/** POST /api/v1/auth/mfa/enroll — backend: AuthController.mfaEnroll. */
+export const POST = route({
+  id: 'AuthController.mfaEnroll',
+  path: '/api/v1/auth/mfa/enroll',
+  access: { authenticated: true, stepUp: true },
+  throttle: { limit: 10, ttl: 60_000 },
+  status: 200,
+  doc: { tag: 'Authentication', summary: 'Start enrolling an authenticator app' },
+  handler: ({ user }) => inject(MfaService).beginEnrollment(user!.id),
+});

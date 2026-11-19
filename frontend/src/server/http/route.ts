@@ -93,6 +93,12 @@ export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
   access?: RouteAccess;
   /** Audit trail: override (backend: `@Audit(meta)`) or `false` (backend: `@NoAudit()`). */
   audit?: AuditMeta | false;
+  /**
+   * Route-specific guard (backend: `@UseGuards(...)` on the handler): runs after
+   * the global guards, before auditing and validation; may supply the user
+   * (e.g. the login's credential check).
+   */
+  guard?: (input: { req: NextRequest; body: unknown; ip: string }) => Promise<RequestUser | void>;
   /** `false` = never limited (backend: `@SkipThrottle()`). */
   throttle?: ThrottleOverride | false;
   body?: DtoClass<TBody & object>;
@@ -207,6 +213,10 @@ export function route<
           ip,
           params,
         });
+        if (def.guard) {
+          const guarded = await def.guard({ req, body, ip });
+          if (guarded) user = guarded;
+        }
         pastGuards = true;
         request = toServiceRequest({
           method: req.method,
