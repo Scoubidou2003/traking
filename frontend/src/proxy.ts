@@ -1,15 +1,56 @@
 import createMiddleware from 'next-intl/middleware';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { contentSecurityPolicy } from './lib/security-headers';
 
 export const LOCALES = ['fr', 'en'] as const;
 const LOCALE_COOKIE = 'NEXT_LOCALE';
 
 /**
- * French is the default. URLs carry no locale prefix; the language chosen with
- * the switcher is remembered in the NEXT_LOCALE cookie (read here, per request).
+ * CORS of the API, as the NestJS backend set it (`enableCors` with the `cors`
+ * library): the origins of CORS_ORIGIN, credentials allowed, Retry-After
+ * exposed. The web app itself is on the same origin and does not need it.
+ */
+function allowedOrigins(): string[] {
+  return process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+    : ['http://localhost:3000', 'http://localhost:3001'];
+}
+
+function apiCors(request: NextRequest): NextResponse {
+  const origin = request.headers.get('origin');
+  const allowed = origin !== null && allowedOrigins().includes(origin);
+  const headers = new Headers({ Vary: 'Origin' });
+  if (allowed) {
+    headers.set('Access-Control-Allow-Origin', origin);
+    headers.set('Access-Control-Allow-Credentials', 'true');
+    headers.set('Access-Control-Expose-Headers', 'Retry-After');
+  }
+  if (request.method === 'OPTIONS' && request.headers.has('access-control-request-method')) {
+    // Preflight (cors defaults): every method, the requested headers, 204.
+    if (allowed) {
+      headers.set('Access-Control-Allow-Methods', 'GET,HEAD,PUT,PATCH,POST,DELETE');
+      const requested = request.headers.get('access-control-request-headers');
+      if (requested) {
+        headers.set('Access-Control-Allow-Headers', requested);
+        headers.append('Vary', 'Access-Control-Request-Headers');
+      }
+    }
+    headers.set('Content-Length', '0');
+    return new NextResponse(null, { status: 204, headers });
+  }
+  const response = NextResponse.next();
+  headers.forEach((value, key) => response.headers.set(key, value));
+  return response;
+}
+
+/**
+ * Pages: French is the default. URLs carry no locale prefix; the language
+ * chosen with the switcher is remembered in the NEXT_LOCALE cookie (read here,
+ * per request).
  */
 export default function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith('/api/')) return apiCors(request);
+
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
   const response = createMiddleware({
     locales: LOCALES,
@@ -24,6 +65,10 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // API, API docs (/docs, /docs-json) and static files are not pages.
-  matcher: ['/((?!api|docs|docs-json|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  // Pages and the API (for CORS). API docs (/docs, /docs-json), Vercel Cron
+  // calls (/api/cron) and static files are left alone.
+  matcher: [
+    '/api/v1/:path*',
+    '/((?!api|docs|docs-json|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+  ],
 };

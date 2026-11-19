@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { projectUser } from '@/server/modules/auth/auth.http';
 
@@ -11,3 +12,9 @@ export const GET = route({
   doc: { tag: 'Authentication', summary: 'The signed-in account' },
   handler: ({ user }) => projectUser(user!),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

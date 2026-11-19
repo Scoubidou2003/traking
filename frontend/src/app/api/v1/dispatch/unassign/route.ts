@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { LogisticsPermission as P } from '@/server/common/authz/logistics-rbac';
@@ -15,3 +16,9 @@ export const POST = route<UnassignDto>({
   doc: { tag: 'Dispatch' },
   handler: ({ body, user }) => inject(DispatchService).unassign(body.shipmentId, user!),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

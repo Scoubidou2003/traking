@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { inject } from '@/server/core/di';
 import { route } from '@/server/http/route';
 import { MfaService } from '@/server/modules/auth/services/mfa.service';
@@ -13,3 +14,9 @@ export const POST = route({
   doc: { tag: 'Authentication', summary: 'Start enrolling an authenticator app' },
   handler: ({ user }) => inject(MfaService).beginEnrollment(user!.id),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

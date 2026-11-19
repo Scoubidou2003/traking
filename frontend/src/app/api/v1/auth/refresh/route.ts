@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { inject } from '@/server/core/di';
 import { route } from '@/server/http/route';
 import { BadRequestException } from '@/server/http/exceptions';
@@ -26,3 +27,9 @@ export const POST = route({
     return { accessToken };
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

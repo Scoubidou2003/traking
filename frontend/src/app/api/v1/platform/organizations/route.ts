@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { OrganizationsService } from '@/server/modules/organizations/organizations.service';
@@ -27,3 +28,8 @@ export const POST = route<CreateOrganizationDto>({
   doc: { tag: 'Platform' },
   handler: ({ body, user }) => inject(OrganizationsService).create(body, user!),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { SystemSettingsService } from '@/server/modules/system-settings/system-settings.service';
@@ -26,3 +27,8 @@ export const PUT = route<UpsertSystemSettingDto>({
   doc: { tag: 'System settings' },
   handler: ({ body, user }) => inject(SystemSettingsService).upsert(body, user!.id),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const POST = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

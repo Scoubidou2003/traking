@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { countriesService } from '@/server/modules/countries/countries.service';
 
@@ -18,3 +19,9 @@ export const GET = route({
     return countriesService.list(requested ?? lang);
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

@@ -12,7 +12,9 @@ import { registerRoute, type RegisteredRoute, type RouteDoc } from '../openapi/r
 import { startAudit } from './audit';
 import { isMultipart, parseMultipart, type MultipartSpec } from './multipart';
 import { toServiceRequest, type Request } from './request';
+import { config } from '../config';
 import { resolveRequestLanguage } from '../i18n/translate';
+import { captureSentryMetric } from '../monitoring/sentry';
 import { logger } from '../logging/logger';
 import { clientIp, normalizeIp } from './client-ip';
 import { requestContextStorage } from './context';
@@ -279,7 +281,7 @@ export function route<
         audit?.success(result);
         const status = def.status ?? (req.method === 'POST' ? 201 : 200);
         const response = serialize(result, status, headers);
-        finish(req.method, path, response.status, started, user?.id);
+        finish(req.method, path, response.status, started, user?.id, def.id);
         keepAliveForBackgroundWork();
         return response;
       } catch (exception) {
@@ -333,10 +335,27 @@ function keepAliveForBackgroundWork(): void {
   }
 }
 
-function finish(method: string, path: string, status: number, started: number, userId?: string) {
+function finish(
+  method: string,
+  path: string,
+  status: number,
+  started: number,
+  userId: string | undefined,
+  routeId: string
+) {
   const duration = Date.now() - started;
   logger.logHttpRequest(method, path, status, duration, userId);
   if (duration > SLOW_REQUEST_MS) {
     logger.warn(`Slow request detected: ${method} ${path} took ${duration}ms`, 'Performance');
+  }
+  // PerformanceInterceptor: request duration metric when monitoring is on.
+  if (config.get<boolean>('monitoring.enableMetrics', false)) {
+    const [controller, handler] = routeId.split('.');
+    captureSentryMetric('http.request.duration', duration, 'millisecond', {
+      method,
+      route: path.split('?')[0],
+      controller,
+      handler,
+    });
   }
 }

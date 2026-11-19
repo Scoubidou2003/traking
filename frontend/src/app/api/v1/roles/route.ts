@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { RolesService } from '@/server/modules/roles/roles.service';
@@ -27,3 +28,8 @@ export const POST = route<CreateRoleDto>({
   doc: { tag: 'Roles' },
   handler: ({ body, user }) => inject(RolesService).create(body, user!),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

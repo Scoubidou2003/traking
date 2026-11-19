@@ -1,3 +1,5 @@
+import { delegateTo, methodNotFound } from '@/server/http/not-found';
+import * as dynamicRoute from '../[id]/route';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { UsersService } from '@/server/modules/users/users.service';
@@ -27,3 +29,9 @@ export const PATCH = route<UpdateProfileDto>({
     return { message: t('common.messages.profileUpdated', 'Profile updated.') };
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405), or
+// the dynamic sibling route, as Express fell through to it.
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
+export const DELETE = delegateTo(dynamicRoute.DELETE, 'id', 'me');

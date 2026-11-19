@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { parseUUID } from '@/server/http/pipes';
@@ -17,3 +18,9 @@ export const PATCH = route<HandleRequestDto>({
   handler: ({ params, body, user }) =>
     inject(RequestsService).handleDelivery(params.id as string, body.status, user!),
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
+export const DELETE = methodNotFound;

@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { inject } from '@/server/core/di';
 import { route } from '@/server/http/route';
 import { t } from '@/server/i18n/translate';
@@ -17,3 +18,9 @@ export const POST = route({
     return { message: t('auth.mfa.enabled', 'Two-factor authentication enabled.') };
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

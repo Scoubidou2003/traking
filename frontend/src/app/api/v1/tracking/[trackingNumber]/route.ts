@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { TrackingService } from '@/server/modules/tracking/tracking.service';
@@ -16,3 +17,9 @@ export const GET = route({
     return inject(TrackingService).lookup((params.trackingNumber as string).slice(0, 40));
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
+export const PATCH = methodNotFound;
+export const DELETE = methodNotFound;

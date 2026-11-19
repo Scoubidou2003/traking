@@ -1,3 +1,4 @@
+import { methodNotFound } from '@/server/http/not-found';
 import { route } from '@/server/http/route';
 import { inject } from '@/server/core/di';
 import { FeatureFlagsService } from '@/server/modules/feature-flags/feature-flags.service';
@@ -30,3 +31,8 @@ export const DELETE = route({
     await inject(FeatureFlagsService).deleteFlag(params.key as string);
   },
 });
+
+// Methods this path does not serve: Nest's 404 (Next would answer 405).
+export const GET = methodNotFound;
+export const POST = methodNotFound;
+export const PUT = methodNotFound;
