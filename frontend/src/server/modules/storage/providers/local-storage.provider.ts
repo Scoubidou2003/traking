@@ -30,7 +30,10 @@ export class LocalStorageProvider implements StorageProvider {
   private readonly publicBaseUrl: string;
 
   constructor(config: ConfigService) {
-    this.root = path.resolve(config.get<string>('LOCAL_STORAGE_DIR') || 'var/storage');
+    // Runtime path (development only): not something to bundle or trace.
+    this.root = path.resolve(
+      /* turbopackIgnore: true */ config.get<string>('LOCAL_STORAGE_DIR') || 'var/storage'
+    );
     this.secret = `storage:${config.get<string>('jwt.secret') ?? ''}`;
     const port = config.get<number>('app.port', 3000);
     const basePath = config.get<string>('app.apiBasePath', 'api/v1');
