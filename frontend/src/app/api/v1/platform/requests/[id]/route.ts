@@ -1,0 +1,17 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { parseUUID } from '@/server/http/pipes';
+import { RequestsService } from '@/server/modules/public-services/requests.service';
+import { HandleRequestDto } from '@/server/modules/public-services/dto/http.dto';
+
+/** PATCH /api/v1/platform/requests/:id — backend: RequestsController.handlePlatform. */
+export const PATCH = route<HandleRequestDto>({
+  id: 'RequestsController.handlePlatform',
+  path: '/api/v1/platform/requests/:id',
+  access: { permissions: ['tenants:manage'] },
+  params: { id: parseUUID },
+  body: HandleRequestDto,
+  doc: { tag: 'Requests' },
+  handler: ({ params, body, user }) =>
+    inject(RequestsService).handleMessage(params.id as string, body.status, user!),
+});

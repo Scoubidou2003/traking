@@ -1,0 +1,12 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { PublicServicesService } from '@/server/modules/public-services/public-services.service';
+
+/** GET /api/v1/public/carriers — backend: PublicServicesController.carriers. */
+export const GET = route({
+  id: 'PublicServicesController.carriers',
+  path: '/api/v1/public/carriers',
+  public: true,
+  doc: { tag: 'Public services' },
+  handler: () => inject(PublicServicesService).carriers(),
+});
