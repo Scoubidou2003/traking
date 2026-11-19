@@ -27,7 +27,8 @@ export interface MultipartResult {
 
 function nestError(message: string, status: HttpStatus, error: string): HttpException {
   const e = new HttpException({ message, error, statusCode: status }, status);
-  e.name = status === HttpStatus.PAYLOAD_TOO_LARGE ? 'PayloadTooLargeException' : 'BadRequestException';
+  e.name =
+    status === HttpStatus.PAYLOAD_TOO_LARGE ? 'PayloadTooLargeException' : 'BadRequestException';
   return e;
 }
 
@@ -35,7 +36,10 @@ export function isMultipart(req: NextRequest): boolean {
   return (req.headers.get('content-type') ?? '').toLowerCase().startsWith('multipart/form-data');
 }
 
-export async function parseMultipart(req: NextRequest, spec: MultipartSpec): Promise<MultipartResult> {
+export async function parseMultipart(
+  req: NextRequest,
+  spec: MultipartSpec
+): Promise<MultipartResult> {
   let form: FormData;
   try {
     form = await req.formData();

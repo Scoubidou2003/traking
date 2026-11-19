@@ -173,7 +173,8 @@ function serialize(result: unknown, status: number, headers: Headers): Response 
   if (result === undefined || result === null) return new Response(null, { status, headers });
   // Express keeps a Content-Type the handler already set (backend: @Header).
   if (typeof result === 'object') {
-    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json; charset=utf-8');
+    if (!headers.has('Content-Type'))
+      headers.set('Content-Type', 'application/json; charset=utf-8');
     return new Response(JSON.stringify(result), { status, headers });
   }
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'text/html; charset=utf-8');

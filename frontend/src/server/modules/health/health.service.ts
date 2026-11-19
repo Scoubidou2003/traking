@@ -95,7 +95,10 @@ export class HealthService {
           else if (value.status === 'down') errors.push({ [key]: value });
         }
       } else {
-        const error = res.reason as { isHealthCheckError?: boolean; causes?: HealthIndicatorResult };
+        const error = res.reason as {
+          isHealthCheckError?: boolean;
+          causes?: HealthIndicatorResult;
+        };
         // Not Terminus's down signal: a real bug, answered 500 by the error filter.
         if (!error?.isHealthCheckError) throw res.reason;
         errors.push(error.causes ?? {});

@@ -52,7 +52,7 @@ function setByPath(target: Record<string, unknown>, path: string, value: unknown
  */
 export class ConfigService {
   // `any` by default, as @nestjs/config: callers type the value they read.
-   
+
   get<T = any>(path: string, defaultValue?: T): T {
     const { validated: env, internal: tree } = load();
     const fromOverride = byPath(overrides, path);
@@ -66,7 +66,6 @@ export class ConfigService {
     return defaultValue as T;
   }
 
-   
   getOrThrow<T = any>(path: string): T {
     const value = this.get<T>(path);
     if (value === undefined) throw new TypeError(`Configuration key "${path}" does not exist`);

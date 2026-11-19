@@ -199,7 +199,7 @@ export class DispatchService {
               })),
               // Stops the courier is standing at, from GPS (same rule as the recipient's page).
               arrivedShipmentIds,
-              demo: this.drive.status(tour.id),
+              demo: await this.drive.status(tour.id),
             }
           : null,
       });
@@ -255,7 +255,7 @@ export class DispatchService {
     }
     await this.tours.addStops(tour.id, { shipmentIds }, user);
     // Demo: parcels joining a tour already on the road go out with the vehicle.
-    if (tour.status === TourStatus.IN_PROGRESS && this.drive.status(tour.id).running) {
+    if (tour.status === TourStatus.IN_PROGRESS && (await this.drive.status(tour.id)).running) {
       await this.tours.startOnBehalfForDemo(tour.id, user);
     }
     return { tourId: tour.id };
@@ -332,7 +332,7 @@ export class DispatchService {
     }
     await this.tours.startOnBehalfForDemo(tourId, user);
     const { start } = await this.plan(tourId, user);
-    this.drive.start(tenantId, tourId, start, speedKmh);
+    await this.drive.start(tenantId, tourId, start, speedKmh);
     this.locations.auditSimulation(user, tour);
     return this.drive.status(tourId);
   }
@@ -345,7 +345,7 @@ export class DispatchService {
       select: { id: true },
     });
     if (!tour) throw new NotFoundException(t('logistics.tours.notFound', 'Tour not found'));
-    this.drive.stop(tourId);
+    await this.drive.stop(tourId);
     return this.drive.status(tourId);
   }
 

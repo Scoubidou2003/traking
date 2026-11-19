@@ -26,9 +26,11 @@ export function parseUUID(value: unknown): string {
 /** ParseIntPipe, optionally after DefaultValuePipe(defaultValue). */
 export function parseInt10(value: unknown, defaultValue?: number): number {
   if (defaultValue !== undefined && (value === undefined || value === null)) return defaultValue;
-  if (
-    !(['string', 'number'].includes(typeof value) && /^-?\d+$/.test(String(value)) && isFinite(Number(value)))
-  ) {
+  if (!(
+    ['string', 'number'].includes(typeof value) &&
+    /^-?\d+$/.test(String(value)) &&
+    isFinite(Number(value))
+  )) {
     throw badRequest('Validation failed (numeric string is expected)');
   }
   return parseInt(String(value), 10);
@@ -47,7 +49,7 @@ export function parseEnum<T extends Record<string, string | number>>(
       return !(typeof v === 'string' && typeof enumType[v] === 'number');
     })
     .map(key => enumType[key]);
-  if (!values.includes(value as T[keyof T])) throw badRequest('Validation failed (enum string is expected)');
+  if (!values.includes(value as T[keyof T]))
+    throw badRequest('Validation failed (enum string is expected)');
   return value as T[keyof T];
 }
-

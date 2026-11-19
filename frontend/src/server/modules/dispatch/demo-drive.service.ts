@@ -1,4 +1,6 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@/server/core/nest';
+import { Injectable } from '@/server/core/nest';
+import { Cron, CronExpression } from '@/server/core/cron';
+import { kv } from '@/server/core/kv';
 import { TourStatus, TourStopStatus } from '@prisma/client';
 import { PrismaService } from '@/server/db/prisma';
 import { LoggerService } from '@/server/logging/logger';
@@ -57,12 +59,24 @@ interface Drive {
  * the recipients' tracking pages move as with a real phone — even with no
  * browser open. State is in memory: a restart stops the drives.
  */
-@Injectable()
-export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
-  private readonly drives = new Map<string, Drive>();
-  private timer: NodeJS.Timeout | null = null;
-  private ticking = false;
+/**
+ * Demo mode: drives a tour automatically, one simulated second per tick.
+ *
+ * NestJS kept the drives in memory and ticked them with a 1-second timer. On
+ * serverless there is no long-running process: the drives live in the shared
+ * store (server/core/kv) and a bounded runner ticks them every second — for
+ * ~55 s per run, started when a demo is launched and every minute by cron
+ * (`demo-drive`), one runner at a time (lock). The motion model (`step`) is
+ * the backend's, unchanged.
+ */
+const DRIVES_INDEX = 'demo-drive:tours';
+const driveKey = (tourId: string) => `demo-drive:${tourId}`;
+const RUNNER_LOCK = 'demo-drive:runner';
+/** One runner pass: a minute-scheduled cron re-starts it before the next minute. */
+export const DEMO_RUN_MS = 55_000;
 
+@Injectable()
+export class DemoDriveService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly locations: LocationsService,
@@ -70,23 +84,14 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
     private readonly logger: LoggerService
   ) {}
 
-  onModuleInit() {
-    this.timer = setInterval(() => void this.tick(), TICK_MS);
-    this.timer.unref?.();
-  }
-
-  onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
-    this.drives.clear();
-  }
-
-  start(tenantId: string, tourId: string, start: LatLng | null, cruiseKmh: number) {
-    const current = this.drives.get(tourId);
+  async start(tenantId: string, tourId: string, start: LatLng | null, cruiseKmh: number) {
+    const current = await kv().get<Drive>(driveKey(tourId));
     if (current) {
       current.cruise = cruiseKmh / 3.6;
+      await kv().set(driveKey(tourId), current);
       return;
     }
-    this.drives.set(tourId, {
+    const drive: Drive = {
       tenantId,
       tourId,
       cruise: cruiseKmh / 3.6,
@@ -104,15 +109,18 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
       dwellUntil: 0,
       lastSentAt: 0,
       routing: false,
-    });
+    };
+    await kv().set(driveKey(tourId), drive);
+    await kv().addMember(DRIVES_INDEX, tourId);
   }
 
-  stop(tourId: string) {
-    this.drives.delete(tourId);
+  async stop(tourId: string) {
+    await kv().del(driveKey(tourId));
+    await kv().removeMember(DRIVES_INDEX, tourId);
   }
 
-  status(tourId: string) {
-    const d = this.drives.get(tourId);
+  async status(tourId: string) {
+    const d = await kv().get<Drive>(driveKey(tourId));
     return d
       ? {
           running: true,
@@ -122,39 +130,76 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
       : { running: false, cruiseKmh: null, targetShipmentId: null };
   }
 
-  private async tick() {
-    if (this.ticking) return;
-    this.ticking = true;
+  /** Every minute: keeps the active drives moving (no-op when there is none). */
+  @Cron(CronExpression.EVERY_MINUTE, { name: 'demo-drive' })
+  async cronRun(): Promise<void> {
+    await this.runFor(DEMO_RUN_MS);
+  }
+
+  /**
+   * Ticks the active drives every second for `durationMs`, or until none is
+   * left. Only one runner at a time across instances.
+   */
+  async runFor(durationMs: number): Promise<void> {
+    const runner = `${process.pid}-${Math.random()}`;
+    if (!(await kv().setIfAbsent(RUNNER_LOCK, runner, durationMs + 10_000))) return;
+    const deadline = Date.now() + durationMs;
     try {
-      for (const d of [...this.drives.values()]) {
-        try {
-          await this.step(d);
-        } catch (err) {
-          this.logger.warn(
-            `Demo drive of tour ${d.tourId} stopped: ${(err as Error).message}`,
-            'DemoDriveService'
-          );
-          this.drives.delete(d.tourId);
-        }
+      while (Date.now() < deadline) {
+        const started = Date.now();
+        const active = await this.tick();
+        if (active === 0) break;
+        await new Promise(resolve =>
+          setTimeout(resolve, Math.max(0, TICK_MS - (Date.now() - started)))
+        );
       }
     } finally {
-      this.ticking = false;
+      if ((await kv().get<string>(RUNNER_LOCK)) === runner) await kv().del(RUNNER_LOCK);
     }
   }
 
-  private async step(d: Drive) {
+  /** One tick of every active drive; returns how many are still active. */
+  private async tick(): Promise<number> {
+    let active = 0;
+    for (const tourId of await kv().members(DRIVES_INDEX)) {
+      const d = await kv().get<Drive>(driveKey(tourId));
+      if (!d) {
+        await kv().removeMember(DRIVES_INDEX, tourId);
+        continue;
+      }
+      try {
+        const done = await this.step(d);
+        if (done) {
+          await this.stop(tourId);
+          continue;
+        }
+        // Stopped while this tick was computing: do not bring it back.
+        if (await kv().get<Drive>(driveKey(tourId))) {
+          await kv().set(driveKey(tourId), d);
+          active++;
+        }
+      } catch (err) {
+        this.logger.warn(
+          `Demo drive of tour ${d.tourId} stopped: ${(err as Error).message}`,
+          'DemoDriveService'
+        );
+        await this.stop(tourId);
+      }
+    }
+    return active;
+  }
+
+  /** Advances one drive by one tick; true when the drive is over. */
+  private async step(d: Drive): Promise<boolean> {
     const now = Date.now();
-    if (d.routing || now < d.dwellUntil) return;
+    if (d.routing || now < d.dwellUntil) return false;
 
     if (!d.path) {
       const tour = await this.prisma.tour.findFirst({
         where: { id: d.tourId, tenantId: d.tenantId },
         select: { status: true },
       });
-      if (!tour || tour.status !== TourStatus.IN_PROGRESS) {
-        this.drives.delete(d.tourId);
-        return;
-      }
+      if (!tour || tour.status !== TourStatus.IN_PROGRESS) return true;
       const next = await this.prisma.tourStop.findFirst({
         where: {
           tourId: d.tourId,
@@ -168,17 +213,14 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
           shipment: { select: { recipient: { select: { latitude: true, longitude: true } } } },
         },
       });
-      if (!next) {
-        this.drives.delete(d.tourId); // every stop reached
-        return;
-      }
+      if (!next) return true; // every stop reached
       const to: LatLng = [next.shipment.recipient.latitude!, next.shipment.recipient.longitude!];
       // Already standing there (e.g. the demo was relaunched at a door): do not
       // walk away and come back, go on to the next stop after the usual pause.
       if (d.pos && distanceM(d.pos, to) <= AT_DOOR_RADIUS_M) {
         d.arrived.push(next.shipmentId);
         d.dwellUntil = now + DWELL_MS;
-        return;
+        return false;
       }
       // No known position: appear on a road a few hundred metres before the first stop.
       const from: LatLng = d.pos ?? [to[0] - 0.006, to[1] - 0.008];
@@ -205,7 +247,7 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
       } finally {
         d.routing = false;
       }
-      return;
+      return false;
     }
 
     const dt = TICK_MS / 1000;
@@ -240,6 +282,7 @@ export class DemoDriveService implements OnModuleInit, OnModuleDestroy {
         heading: Math.round(d.heading) % 360,
       });
     }
+    return false;
   }
 
   /** Cruise speed, reduced before sharp corners and when parking. */

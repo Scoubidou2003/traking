@@ -95,7 +95,13 @@ export interface GuardInput {
  * NestJS app): JwtAuth → MustChangePassword → SystemIpAllowlist → StepUp →
  * Permissions → Ownership → Feature. (The throttler ran first; see route.ts.)
  */
-export async function runGuards({ req, isPublic, access, ip, params }: GuardInput): Promise<RequestUser | undefined> {
+export async function runGuards({
+  req,
+  isPublic,
+  access,
+  ip,
+  params,
+}: GuardInput): Promise<RequestUser | undefined> {
   // JwtAuthGuard: public routes never look at the token.
   const user = isPublic ? undefined : await authenticate(req);
 
@@ -175,12 +181,14 @@ export async function runGuards({ req, isPublic, access, ip, params }: GuardInpu
     }
     const owner = await resolver(id);
     if (!owner) throw new NotFoundException('Resource not found');
-    if (owner.ownerAccountId !== user.id) throw new ForbiddenException('You do not own this resource');
+    if (owner.ownerAccountId !== user.id)
+      throw new ForbiddenException('You do not own this resource');
   }
 
   // FeatureGuard
   if (access.feature) {
-    if (!user) throw new UnauthorizedException(t('common.auth.required', 'Authentication required'));
+    if (!user)
+      throw new UnauthorizedException(t('common.auth.required', 'Authentication required'));
     const enabled = await inject(FeatureFlagsService).isEnabled(user.id, access.feature);
     if (!enabled) {
       throw new ForbiddenException(
