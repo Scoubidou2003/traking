@@ -8,6 +8,7 @@ import { TransitionShipmentDto } from '@/server/modules/shipments/dto/shipments.
 /** POST /api/v1/shipments/:id/transitions — backend: ShipmentsController.transition. */
 export const POST = route<TransitionShipmentDto>({
   id: 'ShipmentsController.transition',
+  method: 'POST',
   path: '/api/v1/shipments/:id/transitions',
   access: { permissions: [P.SHIPMENTS_TRANSITION] },
   status: 200,

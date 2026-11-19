@@ -6,6 +6,7 @@ import { LocationsService } from '@/server/modules/locations/locations.service';
 /** GET /api/v1/locations/simulator — backend: LocationsController.simulatorStatus. */
 export const GET = route({
   id: 'LocationsController.simulatorStatus',
+  method: 'GET',
   path: '/api/v1/locations/simulator',
   access: { permissions: [P.TOURS_MANAGE] },
   doc: { tag: 'Locations' },

@@ -8,6 +8,7 @@ import { UpdateCourierDto } from '@/server/modules/couriers/dto/couriers.dto';
 /** GET /api/v1/couriers/:id — backend: CouriersController.findOne. */
 export const GET = route({
   id: 'CouriersController.findOne',
+  method: 'GET',
   path: '/api/v1/couriers/:id',
   access: { permissions: [P.COURIERS_READ] },
   params: { id: parseUUID },
@@ -18,6 +19,7 @@ export const GET = route({
 /** PATCH /api/v1/couriers/:id — backend: CouriersController.update. */
 export const PATCH = route<UpdateCourierDto>({
   id: 'CouriersController.update',
+  method: 'PATCH',
   path: '/api/v1/couriers/:id',
   access: { permissions: [P.COURIERS_MANAGE] },
   params: { id: parseUUID },

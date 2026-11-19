@@ -7,6 +7,7 @@ import { PaginationDto } from '@/server/common/dto/pagination.dto';
 /** GET /api/v1/notifications — backend: NotificationsController.list. */
 export const GET = route<undefined, PaginationDto>({
   id: 'NotificationsController.list',
+  method: 'GET',
   path: '/api/v1/notifications',
   access: { permissions: [P.ORG_MANAGE] },
   query: PaginationDto,

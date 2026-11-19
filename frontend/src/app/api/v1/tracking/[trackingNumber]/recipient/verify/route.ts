@@ -6,6 +6,7 @@ import { RecipientVerifyDto } from '@/server/modules/public-services/dto/public-
 /** POST /api/v1/tracking/:trackingNumber/recipient/verify — backend: RecipientSpaceController.verify. */
 export const POST = route<RecipientVerifyDto>({
   id: 'RecipientSpaceController.verify',
+  method: 'POST',
   path: '/api/v1/tracking/:trackingNumber/recipient/verify',
   public: true,
   throttle: { limit: 5, ttl: 60_000 },

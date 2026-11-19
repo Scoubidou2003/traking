@@ -8,6 +8,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/roles — backend: RolesController.list. */
 export const GET = route<undefined, PaginationDto>({
   id: 'RolesController.list',
+  method: 'GET',
   path: '/api/v1/roles',
   access: { permissions: ['roles:read'] },
   query: PaginationDto,
@@ -18,6 +19,7 @@ export const GET = route<undefined, PaginationDto>({
 /** POST /api/v1/roles — backend: RolesController.create. */
 export const POST = route<CreateRoleDto>({
   id: 'RolesController.create',
+  method: 'POST',
   path: '/api/v1/roles',
   access: { permissions: ['roles:create'] },
   audit: { action: AuditAction.ROLE_CREATED, resource: 'role' },

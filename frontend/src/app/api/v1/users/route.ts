@@ -9,6 +9,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/users — backend: UsersController.list. */
 export const GET = route({
   id: 'UsersController.list',
+  method: 'GET',
   path: '/api/v1/users',
   access: { permissions: ['users:read'] },
   doc: { tag: 'Users' },
@@ -24,6 +25,7 @@ export const GET = route({
 /** POST /api/v1/users — backend: UsersController.create. */
 export const POST = route<CreateUserDto>({
   id: 'UsersController.create',
+  method: 'POST',
   path: '/api/v1/users',
   access: { permissions: ['users:create'] },
   audit: { action: AuditAction.ACCOUNT_CREATED, resource: 'account' },

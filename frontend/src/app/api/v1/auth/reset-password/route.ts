@@ -7,6 +7,7 @@ import { ResetPasswordDto } from '@/server/modules/auth/dto/reset-password.dto';
 /** POST /api/v1/auth/reset-password — backend: AuthController.resetPassword. */
 export const POST = route<ResetPasswordDto>({
   id: 'AuthController.resetPassword',
+  method: 'POST',
   path: '/api/v1/auth/reset-password',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

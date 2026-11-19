@@ -8,6 +8,7 @@ import { AuditStatus } from '@prisma/client';
 /** GET /api/v1/admin/audit — backend: AuditController.list. */
 export const GET = route({
   id: 'AuditController.list',
+  method: 'GET',
   path: '/api/v1/admin/audit',
   access: { permissions: ['audit:read'] },
   doc: { tag: 'Audit' },

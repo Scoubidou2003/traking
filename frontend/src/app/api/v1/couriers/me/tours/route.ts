@@ -6,6 +6,7 @@ import { CouriersService } from '@/server/modules/couriers/couriers.service';
 /** GET /api/v1/couriers/me/tours — backend: CouriersController.tours. */
 export const GET = route({
   id: 'CouriersController.tours',
+  method: 'GET',
   path: '/api/v1/couriers/me/tours',
   access: { permissions: [P.COURIER_SELF] },
   doc: { tag: 'Couriers' },

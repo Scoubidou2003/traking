@@ -7,6 +7,7 @@ import { ChangeInitialCredentialsDto } from '@/server/modules/auth/dto/change-pa
 /** POST /api/v1/auth/change-initial-password — backend: AuthController.changeInitialPassword. */
 export const POST = route<ChangeInitialCredentialsDto>({
   id: 'AuthController.changeInitialPassword',
+  method: 'POST',
   path: '/api/v1/auth/change-initial-password',
   access: { authenticated: true, allowedWhilePasswordChange: true },
   throttle: { limit: 10, ttl: 60_000 },

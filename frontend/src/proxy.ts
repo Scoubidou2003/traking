@@ -24,5 +24,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  // API, API docs (/docs, /docs-json) and static files are not pages.
+  matcher: ['/((?!api|docs|docs-json|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

@@ -9,6 +9,7 @@ import {
 /** GET /api/v1/platform/organizations — backend: PlatformController.list. */
 export const GET = route<undefined, ListOrganizationsQueryDto>({
   id: 'PlatformController.list',
+  method: 'GET',
   path: '/api/v1/platform/organizations',
   access: { permissions: ['tenants:read'] },
   query: ListOrganizationsQueryDto,
@@ -19,6 +20,7 @@ export const GET = route<undefined, ListOrganizationsQueryDto>({
 /** POST /api/v1/platform/organizations — backend: PlatformController.create. */
 export const POST = route<CreateOrganizationDto>({
   id: 'PlatformController.create',
+  method: 'POST',
   path: '/api/v1/platform/organizations',
   access: { permissions: ['tenants:manage'] },
   body: CreateOrganizationDto,

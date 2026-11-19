@@ -7,6 +7,7 @@ import { LogArchiveTypeParam } from '@/server/modules/logs/dto/archive-type';
 /** GET /api/v1/logs/archives — backend: LogsController.listArchives. */
 export const GET = route({
   id: 'LogsController.listArchives',
+  method: 'GET',
   path: '/api/v1/logs/archives',
   access: { permissions: ['logs:read'] },
   doc: { tag: 'Logs' },

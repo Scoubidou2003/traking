@@ -7,6 +7,7 @@ import { ApproveBusinessRequestDto } from '@/server/modules/organizations/dto/or
 /** POST /api/v1/platform/requests/:id/approve — backend: PlatformController.approveBusinessRequest. */
 export const POST = route<ApproveBusinessRequestDto>({
   id: 'PlatformController.approveBusinessRequest',
+  method: 'POST',
   path: '/api/v1/platform/requests/:id/approve',
   access: { permissions: ['tenants:manage'] },
   params: { id: parseUUID },

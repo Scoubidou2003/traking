@@ -8,6 +8,7 @@ import { CorrectShipmentDto } from '@/server/modules/shipments/dto/shipments.dto
 /** POST /api/v1/shipments/:id/corrections — backend: ShipmentsController.correct. */
 export const POST = route<CorrectShipmentDto>({
   id: 'ShipmentsController.correct',
+  method: 'POST',
   path: '/api/v1/shipments/:id/corrections',
   access: { permissions: [P.SHIPMENTS_CORRECT] },
   status: 200,

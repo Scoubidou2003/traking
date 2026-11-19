@@ -7,6 +7,7 @@ import { RecipientInputDto } from '@/server/modules/shipments/dto/shipments.dto'
 /** GET /api/v1/recipients — backend: CustomersController.listRecipients. */
 export const GET = route<undefined, SearchQueryDto>({
   id: 'CustomersController.listRecipients',
+  method: 'GET',
   path: '/api/v1/recipients',
   access: { permissions: [P.CUSTOMERS_READ] },
   query: SearchQueryDto,
@@ -17,6 +18,7 @@ export const GET = route<undefined, SearchQueryDto>({
 /** POST /api/v1/recipients — backend: CustomersController.createRecipient. */
 export const POST = route<RecipientInputDto>({
   id: 'CustomersController.createRecipient',
+  method: 'POST',
   path: '/api/v1/recipients',
   access: { permissions: [P.CUSTOMERS_MANAGE] },
   body: RecipientInputDto,

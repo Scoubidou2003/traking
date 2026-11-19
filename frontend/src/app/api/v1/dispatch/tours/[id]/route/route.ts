@@ -7,6 +7,7 @@ import { DispatchService } from '@/server/modules/dispatch/dispatch.service';
 /** GET /api/v1/dispatch/tours/:id/route — backend: DispatchController.route. */
 export const GET = route({
   id: 'DispatchController.route',
+  method: 'GET',
   path: '/api/v1/dispatch/tours/:id/route',
   access: { permissions: [P.TOURS_READ] },
   throttle: { limit: 60, ttl: 60_000 },

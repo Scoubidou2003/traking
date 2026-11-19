@@ -8,6 +8,7 @@ import { CancelShipmentDto } from '@/server/modules/shipments/dto/shipments.dto'
 /** POST /api/v1/shipments/:id/cancel — backend: ShipmentsController.cancel. */
 export const POST = route<CancelShipmentDto>({
   id: 'ShipmentsController.cancel',
+  method: 'POST',
   path: '/api/v1/shipments/:id/cancel',
   access: { permissions: [P.SHIPMENTS_CANCEL] },
   status: 200,

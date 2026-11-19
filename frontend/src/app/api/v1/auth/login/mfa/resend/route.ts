@@ -7,6 +7,7 @@ import { MfaChallengeDto } from '@/server/modules/auth/dto/mfa.dto';
 /** POST /api/v1/auth/login/mfa/resend — backend: AuthController.loginMfaResend. */
 export const POST = route<MfaChallengeDto>({
   id: 'AuthController.loginMfaResend',
+  method: 'POST',
   path: '/api/v1/auth/login/mfa/resend',
   public: true,
   throttle: { limit: 3, ttl: 60_000 },

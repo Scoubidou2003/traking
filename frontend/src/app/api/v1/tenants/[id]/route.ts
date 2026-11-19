@@ -7,6 +7,7 @@ import { UpdateTenantDto } from '@/server/modules/tenants/dto/tenants.dto';
 /** GET /api/v1/tenants/:id — backend: TenantsController.findOne. */
 export const GET = route({
   id: 'TenantsController.findOne',
+  method: 'GET',
   path: '/api/v1/tenants/:id',
   access: { permissions: ['tenants:read'] },
   params: { id: parseUUID },
@@ -17,6 +18,7 @@ export const GET = route({
 /** PATCH /api/v1/tenants/:id — backend: TenantsController.update. */
 export const PATCH = route<UpdateTenantDto>({
   id: 'TenantsController.update',
+  method: 'PATCH',
   path: '/api/v1/tenants/:id',
   access: { permissions: ['tenants:manage'], stepUp: true },
   params: { id: parseUUID },
@@ -28,6 +30,7 @@ export const PATCH = route<UpdateTenantDto>({
 /** DELETE /api/v1/tenants/:id — backend: TenantsController.remove. */
 export const DELETE = route({
   id: 'TenantsController.remove',
+  method: 'DELETE',
   path: '/api/v1/tenants/:id',
   access: { permissions: ['tenants:manage'], stepUp: true },
   status: 204,

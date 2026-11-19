@@ -8,6 +8,7 @@ import { UpdateMemberDto } from '@/server/modules/organizations/dto/organization
 /** PATCH /api/v1/organizations/current/members/:userId — backend: CurrentOrganizationController.updateMember. */
 export const PATCH = route<UpdateMemberDto>({
   id: 'CurrentOrganizationController.updateMember',
+  method: 'PATCH',
   path: '/api/v1/organizations/current/members/:userId',
   access: { permissions: [P.MEMBERS_MANAGE] },
   params: { userId: parseUUID },

@@ -7,6 +7,7 @@ import { REFRESH_COOKIE, clearRefreshCookie } from '@/server/modules/auth/auth.h
 /** POST /api/v1/auth/logout — backend: AuthController.logout. */
 export const POST = route({
   id: 'AuthController.logout',
+  method: 'POST',
   path: '/api/v1/auth/logout',
   access: { authenticated: true, allowedWhilePasswordChange: true },
   throttle: { limit: 10, ttl: 60_000 },

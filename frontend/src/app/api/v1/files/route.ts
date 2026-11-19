@@ -6,6 +6,7 @@ import { BadRequestException } from '@/server/http/exceptions';
 /** POST /api/v1/files — backend: FilesController.upload. */
 export const POST = route({
   id: 'FilesController.upload',
+  method: 'POST',
   path: '/api/v1/files',
   access: { permissions: ['files:upload'] },
   multipart: { fields: [{ name: 'file', maxCount: 1 }], limits: { fileSize: 10 * 1024 * 1024 } },

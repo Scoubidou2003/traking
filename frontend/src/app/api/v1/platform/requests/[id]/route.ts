@@ -7,6 +7,7 @@ import { HandleRequestDto } from '@/server/modules/public-services/dto/http.dto'
 /** PATCH /api/v1/platform/requests/:id — backend: RequestsController.handlePlatform. */
 export const PATCH = route<HandleRequestDto>({
   id: 'RequestsController.handlePlatform',
+  method: 'PATCH',
   path: '/api/v1/platform/requests/:id',
   access: { permissions: ['tenants:manage'] },
   params: { id: parseUUID },

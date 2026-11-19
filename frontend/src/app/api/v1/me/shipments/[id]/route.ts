@@ -7,6 +7,7 @@ import { CustomerSpaceService } from '@/server/modules/public-services/customer-
 /** GET /api/v1/me/shipments/:id — backend: CustomerSpaceController.findOne. */
 export const GET = route({
   id: 'CustomerSpaceController.findOne',
+  method: 'GET',
   path: '/api/v1/me/shipments/:id',
   access: { permissions: [P.CUSTOMER_SELF] },
   params: { id: parseUUID },

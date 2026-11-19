@@ -7,6 +7,7 @@ import { CouriersService } from '@/server/modules/couriers/couriers.service';
 /** GET /api/v1/couriers/me/missions/:shipmentId — backend: CouriersController.mission. */
 export const GET = route({
   id: 'CouriersController.mission',
+  method: 'GET',
   path: '/api/v1/couriers/me/missions/:shipmentId',
   access: { permissions: [P.COURIER_SELF] },
   params: { shipmentId: parseUUID },

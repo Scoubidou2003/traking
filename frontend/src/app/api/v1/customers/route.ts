@@ -10,6 +10,7 @@ import {
 /** GET /api/v1/customers — backend: CustomersController.listCustomers. */
 export const GET = route<undefined, SearchQueryDto>({
   id: 'CustomersController.listCustomers',
+  method: 'GET',
   path: '/api/v1/customers',
   access: { permissions: [P.CUSTOMERS_READ] },
   query: SearchQueryDto,
@@ -20,6 +21,7 @@ export const GET = route<undefined, SearchQueryDto>({
 /** POST /api/v1/customers — backend: CustomersController.createCustomer. */
 export const POST = route<CreateCustomerDto>({
   id: 'CustomersController.createCustomer',
+  method: 'POST',
   path: '/api/v1/customers',
   access: { permissions: [P.CUSTOMERS_MANAGE] },
   body: CreateCustomerDto,

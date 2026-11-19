@@ -7,6 +7,7 @@ import { GeoReverseQueryDto } from '@/server/modules/dispatch/dto/http.dto';
 /** GET /api/v1/geo/reverse — backend: DispatchController.reverse. */
 export const GET = route<undefined, GeoReverseQueryDto>({
   id: 'DispatchController.reverse',
+  method: 'GET',
   path: '/api/v1/geo/reverse',
   access: { permissions: [P.SHIPMENTS_CREATE] },
   audit: false,

@@ -10,6 +10,7 @@ import {
 /** GET /api/v1/shipments — backend: ShipmentsController.list. */
 export const GET = route<undefined, ListShipmentsQueryDto>({
   id: 'ShipmentsController.list',
+  method: 'GET',
   path: '/api/v1/shipments',
   access: { permissions: [P.SHIPMENTS_READ] },
   query: ListShipmentsQueryDto,
@@ -20,6 +21,7 @@ export const GET = route<undefined, ListShipmentsQueryDto>({
 /** POST /api/v1/shipments — backend: ShipmentsController.create. */
 export const POST = route<CreateShipmentDto>({
   id: 'ShipmentsController.create',
+  method: 'POST',
   path: '/api/v1/shipments',
   access: { permissions: [P.SHIPMENTS_CREATE] },
   body: CreateShipmentDto,

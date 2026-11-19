@@ -7,6 +7,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** POST /api/v1/users/:id/disable — backend: UsersController.disable. */
 export const POST = route({
   id: 'UsersController.disable',
+  method: 'POST',
   path: '/api/v1/users/:id/disable',
   access: { permissions: ['users:disable'] },
   audit: { action: AuditAction.ACCOUNT_DISABLED, resource: 'account' },

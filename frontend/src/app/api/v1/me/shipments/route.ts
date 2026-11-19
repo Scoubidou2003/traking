@@ -6,6 +6,7 @@ import { CustomerSpaceService } from '@/server/modules/public-services/customer-
 /** GET /api/v1/me/shipments — backend: CustomerSpaceController.list. */
 export const GET = route({
   id: 'CustomerSpaceController.list',
+  method: 'GET',
   path: '/api/v1/me/shipments',
   access: { permissions: [P.CUSTOMER_SELF] },
   doc: { tag: 'Customer space' },

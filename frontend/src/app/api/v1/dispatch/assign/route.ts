@@ -7,6 +7,7 @@ import { AssignDto } from '@/server/modules/dispatch/dto/http.dto';
 /** POST /api/v1/dispatch/assign — backend: DispatchController.assign. */
 export const POST = route<AssignDto>({
   id: 'DispatchController.assign',
+  method: 'POST',
   path: '/api/v1/dispatch/assign',
   access: { permissions: [P.TOURS_MANAGE] },
   status: 200,

@@ -7,6 +7,7 @@ import { CreateTourDto, ListToursQueryDto } from '@/server/modules/tours/dto/tou
 /** GET /api/v1/tours — backend: ToursController.list. */
 export const GET = route<undefined, ListToursQueryDto>({
   id: 'ToursController.list',
+  method: 'GET',
   path: '/api/v1/tours',
   access: { permissions: [P.TOURS_READ] },
   query: ListToursQueryDto,
@@ -17,6 +18,7 @@ export const GET = route<undefined, ListToursQueryDto>({
 /** POST /api/v1/tours — backend: ToursController.create. */
 export const POST = route<CreateTourDto>({
   id: 'ToursController.create',
+  method: 'POST',
   path: '/api/v1/tours',
   access: { permissions: [P.TOURS_MANAGE] },
   body: CreateTourDto,

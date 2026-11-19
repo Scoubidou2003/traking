@@ -10,6 +10,7 @@ import { refreshCookieOptions } from '@/server/modules/auth/auth.http';
 /** POST /api/v1/auth/step-up — backend: AuthController.stepUp. */
 export const POST = route<StepUpDto>({
   id: 'AuthController.stepUp',
+  method: 'POST',
   path: '/api/v1/auth/step-up',
   access: { authenticated: true },
   throttle: { limit: 10, ttl: 60_000 },

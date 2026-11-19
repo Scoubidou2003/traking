@@ -6,6 +6,7 @@ import { ScanDto, ScansService } from '@/server/modules/scans/scans.service';
 /** POST /api/v1/scans — backend: ScansController.scan. */
 export const POST = route<ScanDto>({
   id: 'ScansController.scan',
+  method: 'POST',
   path: '/api/v1/scans',
   access: { permissions: [P.SCANS_CREATE] },
   throttle: { limit: 120, ttl: 60_000 },

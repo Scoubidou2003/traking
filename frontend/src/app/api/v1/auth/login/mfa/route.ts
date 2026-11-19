@@ -7,6 +7,7 @@ import { projectUser, requestContext, setRefreshCookie } from '@/server/modules/
 /** POST /api/v1/auth/login/mfa — backend: AuthController.loginMfa. */
 export const POST = route<MfaLoginDto>({
   id: 'AuthController.loginMfa',
+  method: 'POST',
   path: '/api/v1/auth/login/mfa',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

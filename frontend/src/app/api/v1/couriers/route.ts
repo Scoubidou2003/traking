@@ -7,6 +7,7 @@ import { CreateCourierDto } from '@/server/modules/couriers/dto/couriers.dto';
 /** GET /api/v1/couriers — backend: CouriersController.list. */
 export const GET = route({
   id: 'CouriersController.list',
+  method: 'GET',
   path: '/api/v1/couriers',
   access: { permissions: [P.COURIERS_READ] },
   doc: { tag: 'Couriers' },
@@ -16,6 +17,7 @@ export const GET = route({
 /** POST /api/v1/couriers — backend: CouriersController.create. */
 export const POST = route<CreateCourierDto>({
   id: 'CouriersController.create',
+  method: 'POST',
   path: '/api/v1/couriers',
   access: { permissions: [P.COURIERS_MANAGE] },
   body: CreateCourierDto,

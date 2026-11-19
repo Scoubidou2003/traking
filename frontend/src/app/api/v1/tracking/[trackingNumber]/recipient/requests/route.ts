@@ -6,6 +6,7 @@ import { DeliveryRequestDto } from '@/server/modules/public-services/dto/public-
 /** POST /api/v1/tracking/:trackingNumber/recipient/requests — backend: RecipientSpaceController.request. */
 export const POST = route<DeliveryRequestDto>({
   id: 'RecipientSpaceController.request',
+  method: 'POST',
   path: '/api/v1/tracking/:trackingNumber/recipient/requests',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

@@ -8,6 +8,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** PUT /api/v1/users/:id/roles — backend: UsersController.setRoles. */
 export const PUT = route<SetUserRolesDto>({
   id: 'UsersController.setRoles',
+  method: 'PUT',
   path: '/api/v1/users/:id/roles',
   access: { permissions: ['roles:assign'] },
   audit: { action: AuditAction.ROLE_GRANTED, resource: 'account' },

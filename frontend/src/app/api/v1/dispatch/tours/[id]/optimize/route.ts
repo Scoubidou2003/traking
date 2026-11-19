@@ -7,6 +7,7 @@ import { DispatchService } from '@/server/modules/dispatch/dispatch.service';
 /** POST /api/v1/dispatch/tours/:id/optimize — backend: DispatchController.optimize. */
 export const POST = route({
   id: 'DispatchController.optimize',
+  method: 'POST',
   path: '/api/v1/dispatch/tours/:id/optimize',
   access: { permissions: [P.TOURS_MANAGE] },
   throttle: { limit: 20, ttl: 60_000 },

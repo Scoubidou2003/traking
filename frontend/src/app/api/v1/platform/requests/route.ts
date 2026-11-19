@@ -6,6 +6,7 @@ import { InboxQueryDto } from '@/server/modules/public-services/dto/http.dto';
 /** GET /api/v1/platform/requests — backend: RequestsController.platformInbox. */
 export const GET = route<undefined, InboxQueryDto>({
   id: 'RequestsController.platformInbox',
+  method: 'GET',
   path: '/api/v1/platform/requests',
   access: { permissions: ['tenants:read'] },
   query: InboxQueryDto,

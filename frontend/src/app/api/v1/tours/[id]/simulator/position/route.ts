@@ -10,6 +10,7 @@ import {
 /** POST /api/v1/tours/:id/simulator/position — backend: LocationsController.simulate. */
 export const POST = route<SimulatePositionDto>({
   id: 'LocationsController.simulate',
+  method: 'POST',
   path: '/api/v1/tours/:id/simulator/position',
   access: { permissions: [P.TOURS_MANAGE] },
   audit: false,

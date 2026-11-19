@@ -6,6 +6,7 @@ import { FilesService } from '@/server/modules/storage/files/files.service';
 /** GET /api/v1/files/:id/download — backend: FilesController.download. */
 export const GET = route({
   id: 'FilesController.download',
+  method: 'GET',
   path: '/api/v1/files/:id/download',
   access: { permissions: ['files:read:own'], ownership: { resource: 'file', param: 'id' } },
   params: { id: parseUUID },

@@ -8,6 +8,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/users/:id — backend: UsersController.findOne. */
 export const GET = route({
   id: 'UsersController.findOne',
+  method: 'GET',
   path: '/api/v1/users/:id',
   access: { permissions: ['users:read'] },
   params: { id: parseUUID },
@@ -18,6 +19,7 @@ export const GET = route({
 /** PATCH /api/v1/users/:id — backend: UsersController.update. */
 export const PATCH = route<UpdateUserDto>({
   id: 'UsersController.update',
+  method: 'PATCH',
   path: '/api/v1/users/:id',
   access: { permissions: ['users:update'] },
   params: { id: parseUUID },
@@ -30,6 +32,7 @@ export const PATCH = route<UpdateUserDto>({
 /** DELETE /api/v1/users/:id — backend: UsersController.remove. */
 export const DELETE = route({
   id: 'UsersController.remove',
+  method: 'DELETE',
   path: '/api/v1/users/:id',
   access: { permissions: ['users:delete'] },
   audit: { action: AuditAction.ACCOUNT_DELETED, resource: 'account' },

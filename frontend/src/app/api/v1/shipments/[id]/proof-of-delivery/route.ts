@@ -11,6 +11,7 @@ import {
 /** GET /api/v1/shipments/:id/proof-of-delivery — backend: ProofsController.list. */
 export const GET = route({
   id: 'ProofsController.list',
+  method: 'GET',
   path: '/api/v1/shipments/:id/proof-of-delivery',
   access: { permissions: [P.PROOFS_READ] },
   params: { id: parseUUID },
@@ -21,6 +22,7 @@ export const GET = route({
 /** POST /api/v1/shipments/:id/proof-of-delivery — backend: ProofsController.create. */
 export const POST = route<CreateProofDto>({
   id: 'ProofsController.create',
+  method: 'POST',
   path: '/api/v1/shipments/:id/proof-of-delivery',
   access: { permissions: [P.COURIER_SELF] },
   multipart: {

@@ -7,6 +7,7 @@ import { ShipmentsService } from '@/server/modules/shipments/shipments.service';
 /** GET /api/v1/shipments/:id/qr.svg — backend: ShipmentsController.qr. */
 export const GET = route({
   id: 'ShipmentsController.qr',
+  method: 'GET',
   path: '/api/v1/shipments/:id/qr.svg',
   access: { permissions: [P.SHIPMENTS_READ] },
   params: { id: parseUUID },

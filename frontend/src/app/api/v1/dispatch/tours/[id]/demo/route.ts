@@ -10,6 +10,7 @@ import { after } from 'next/server';
 /** POST /api/v1/dispatch/tours/:id/demo — backend: DispatchController.demo. */
 export const POST = route<DemoDto>({
   id: 'DispatchController.demo',
+  method: 'POST',
   path: '/api/v1/dispatch/tours/:id/demo',
   access: { permissions: [P.TOURS_MANAGE] },
   status: 200,
@@ -36,6 +37,7 @@ export const POST = route<DemoDto>({
 /** DELETE /api/v1/dispatch/tours/:id/demo — backend: DispatchController.stopDemo. */
 export const DELETE = route({
   id: 'DispatchController.stopDemo',
+  method: 'DELETE',
   path: '/api/v1/dispatch/tours/:id/demo',
   access: { permissions: [P.TOURS_MANAGE] },
   params: { id: parseUUID },

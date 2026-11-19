@@ -7,6 +7,7 @@ import { GeoSearchQueryDto } from '@/server/modules/dispatch/dto/http.dto';
 /** GET /api/v1/geo/search — backend: DispatchController.search. */
 export const GET = route<undefined, GeoSearchQueryDto>({
   id: 'DispatchController.search',
+  method: 'GET',
   path: '/api/v1/geo/search',
   access: { permissions: [P.SHIPMENTS_CREATE] },
   audit: false,

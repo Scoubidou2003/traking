@@ -7,6 +7,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** PATCH /api/v1/features/definitions/:key — backend: FeatureFlagsController.update. */
 export const PATCH = route<UpdateFeatureFlagDto>({
   id: 'FeatureFlagsController.update',
+  method: 'PATCH',
   path: '/api/v1/features/definitions/:key',
   access: { permissions: ['features:manage'], stepUp: true },
   audit: { action: AuditAction.FEATURE_FLAG_UPDATED, resource: 'feature-flag' },
@@ -19,6 +20,7 @@ export const PATCH = route<UpdateFeatureFlagDto>({
 /** DELETE /api/v1/features/definitions/:key — backend: FeatureFlagsController.remove. */
 export const DELETE = route({
   id: 'FeatureFlagsController.remove',
+  method: 'DELETE',
   path: '/api/v1/features/definitions/:key',
   access: { permissions: ['features:manage'], stepUp: true },
   audit: { action: AuditAction.FEATURE_FLAG_DELETED, resource: 'feature-flag' },

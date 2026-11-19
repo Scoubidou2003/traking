@@ -8,6 +8,7 @@ import { UpdateRecipientDto } from '@/server/modules/shipments/dto/shipments.dto
 /** PATCH /api/v1/recipients/:id — backend: CustomersController.updateRecipient. */
 export const PATCH = route<UpdateRecipientDto>({
   id: 'CustomersController.updateRecipient',
+  method: 'PATCH',
   path: '/api/v1/recipients/:id',
   access: { permissions: [P.CUSTOMERS_MANAGE] },
   params: { id: parseUUID },

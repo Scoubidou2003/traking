@@ -7,6 +7,7 @@ import { VerifyMfaCodeDto } from '@/server/modules/auth/dto/mfa.dto';
 /** POST /api/v1/auth/mfa/verify-enroll — backend: AuthController.mfaVerifyEnroll. */
 export const POST = route<VerifyMfaCodeDto>({
   id: 'AuthController.mfaVerifyEnroll',
+  method: 'POST',
   path: '/api/v1/auth/mfa/verify-enroll',
   access: { authenticated: true, stepUp: true },
   throttle: { limit: 10, ttl: 60_000 },

@@ -7,6 +7,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/features/definitions — backend: FeatureFlagsController.listFlags. */
 export const GET = route({
   id: 'FeatureFlagsController.listFlags',
+  method: 'GET',
   path: '/api/v1/features/definitions',
   access: { permissions: ['features:read'] },
   doc: { tag: 'Feature flags' },
@@ -16,6 +17,7 @@ export const GET = route({
 /** POST /api/v1/features/definitions — backend: FeatureFlagsController.create. */
 export const POST = route<CreateFeatureFlagDto>({
   id: 'FeatureFlagsController.create',
+  method: 'POST',
   path: '/api/v1/features/definitions',
   access: { permissions: ['features:manage'], stepUp: true },
   audit: { action: AuditAction.FEATURE_FLAG_CREATED, resource: 'feature-flag' },

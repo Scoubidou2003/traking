@@ -5,6 +5,7 @@ import { PublicServicesService } from '@/server/modules/public-services/public-s
 /** GET /api/v1/public/carriers — backend: PublicServicesController.carriers. */
 export const GET = route({
   id: 'PublicServicesController.carriers',
+  method: 'GET',
   path: '/api/v1/public/carriers',
   public: true,
   doc: { tag: 'Public services' },

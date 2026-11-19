@@ -6,6 +6,7 @@ import { LocationsService, ReportLocationDto } from '@/server/modules/locations/
 /** POST /api/v1/couriers/me/location — backend: LocationsController.report. */
 export const POST = route<ReportLocationDto>({
   id: 'LocationsController.report',
+  method: 'POST',
   path: '/api/v1/couriers/me/location',
   access: { permissions: [P.COURIER_SELF] },
   throttle: { limit: 20, ttl: 60_000 },

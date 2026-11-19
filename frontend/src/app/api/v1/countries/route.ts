@@ -4,6 +4,7 @@ import { countriesService } from '@/server/modules/countries/countries.service';
 /** GET /api/v1/countries — backend: CountriesController.list (public). */
 export const GET = route({
   id: 'CountriesController.list',
+  method: 'GET',
   path: '/api/v1/countries',
   doc: {
     tag: 'Countries',

@@ -8,6 +8,7 @@ import { UnassignShipmentDto } from '@/server/modules/shipments/dto/unassign-shi
 /** POST /api/v1/shipments/:id/unassign — backend: ShipmentsController.unassign. */
 export const POST = route<UnassignShipmentDto>({
   id: 'ShipmentsController.unassign',
+  method: 'POST',
   path: '/api/v1/shipments/:id/unassign',
   access: { permissions: [P.SHIPMENTS_ASSIGN] },
   status: 200,

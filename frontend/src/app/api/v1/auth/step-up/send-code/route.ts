@@ -6,6 +6,7 @@ import { AuthSessionService } from '@/server/modules/auth/services/auth-session.
 /** POST /api/v1/auth/step-up/send-code — backend: AuthController.stepUpSendCode. */
 export const POST = route({
   id: 'AuthController.stepUpSendCode',
+  method: 'POST',
   path: '/api/v1/auth/step-up/send-code',
   access: { authenticated: true },
   throttle: { limit: 3, ttl: 60_000 },

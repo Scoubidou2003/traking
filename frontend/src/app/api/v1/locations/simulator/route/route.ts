@@ -8,6 +8,7 @@ import { SimulatorRouteQueryDto } from '@/server/modules/locations/dto/simulator
 /** GET /api/v1/locations/simulator/route — backend: LocationsController.simulatorRoute. */
 export const GET = route<undefined, SimulatorRouteQueryDto>({
   id: 'LocationsController.simulatorRoute',
+  method: 'GET',
   path: '/api/v1/locations/simulator/route',
   access: { permissions: [P.TOURS_MANAGE] },
   throttle: { limit: 30, ttl: 60_000 },

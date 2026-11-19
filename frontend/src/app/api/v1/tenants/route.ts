@@ -6,6 +6,7 @@ import { CreateTenantDto, ListTenantsQueryDto } from '@/server/modules/tenants/d
 /** GET /api/v1/tenants — backend: TenantsController.list. */
 export const GET = route<undefined, ListTenantsQueryDto>({
   id: 'TenantsController.list',
+  method: 'GET',
   path: '/api/v1/tenants',
   access: { permissions: ['tenants:read'] },
   query: ListTenantsQueryDto,
@@ -16,6 +17,7 @@ export const GET = route<undefined, ListTenantsQueryDto>({
 /** POST /api/v1/tenants — backend: TenantsController.create. */
 export const POST = route<CreateTenantDto>({
   id: 'TenantsController.create',
+  method: 'POST',
   path: '/api/v1/tenants',
   access: { permissions: ['tenants:manage'], stepUp: true },
   body: CreateTenantDto,

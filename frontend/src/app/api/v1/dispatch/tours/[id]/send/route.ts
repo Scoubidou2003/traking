@@ -7,6 +7,7 @@ import { DispatchService } from '@/server/modules/dispatch/dispatch.service';
 /** POST /api/v1/dispatch/tours/:id/send — backend: DispatchController.send. */
 export const POST = route({
   id: 'DispatchController.send',
+  method: 'POST',
   path: '/api/v1/dispatch/tours/:id/send',
   access: { permissions: [P.TOURS_MANAGE] },
   status: 200,

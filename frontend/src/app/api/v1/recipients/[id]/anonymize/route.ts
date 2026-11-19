@@ -7,6 +7,7 @@ import { CustomersService } from '@/server/modules/customers/customers.service';
 /** POST /api/v1/recipients/:id/anonymize — backend: CustomersController.anonymize. */
 export const POST = route({
   id: 'CustomersController.anonymize',
+  method: 'POST',
   path: '/api/v1/recipients/:id/anonymize',
   access: { permissions: [P.ORG_MANAGE] },
   status: 204,

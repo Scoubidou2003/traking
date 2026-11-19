@@ -10,6 +10,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/features/definitions/:key/overrides — backend: FeatureFlagsController.listOverrides. */
 export const GET = route<undefined, ListOverridesQueryDto>({
   id: 'FeatureFlagsController.listOverrides',
+  method: 'GET',
   path: '/api/v1/features/definitions/:key/overrides',
   access: { permissions: ['features:read'] },
   query: ListOverridesQueryDto,
@@ -24,6 +25,7 @@ export const GET = route<undefined, ListOverridesQueryDto>({
 /** PUT /api/v1/features/definitions/:key/overrides — backend: FeatureFlagsController.setOverride. */
 export const PUT = route<SetFeatureOverrideDto>({
   id: 'FeatureFlagsController.setOverride',
+  method: 'PUT',
   path: '/api/v1/features/definitions/:key/overrides',
   access: { permissions: ['features:manage'], stepUp: true },
   audit: { action: AuditAction.FEATURE_FLAG_OVERRIDE_SET, resource: 'feature-flag' },

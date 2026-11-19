@@ -7,6 +7,7 @@ import { UpdateProfileDto } from '@/server/modules/users/dto/update-profile.dto'
 /** GET /api/v1/users/me — backend: UsersController.getOwn. */
 export const GET = route({
   id: 'UsersController.getOwn',
+  method: 'GET',
   path: '/api/v1/users/me',
   access: { authenticated: true },
   doc: { tag: 'Users' },
@@ -16,6 +17,7 @@ export const GET = route({
 /** PATCH /api/v1/users/me — backend: UsersController.updateOwn. */
 export const PATCH = route<UpdateProfileDto>({
   id: 'UsersController.updateOwn',
+  method: 'PATCH',
   path: '/api/v1/users/me',
   access: { permissions: ['profile:update:own'] },
   body: UpdateProfileDto,

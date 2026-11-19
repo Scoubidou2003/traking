@@ -7,6 +7,7 @@ import { VerifyEmailByLinkDto } from '@/server/modules/auth/dto/verify-email.dto
 /** POST /api/v1/auth/verify-email/link — backend: AuthController.verifyByLinkPost. */
 export const POST = route<VerifyEmailByLinkDto>({
   id: 'AuthController.verifyByLinkPost',
+  method: 'POST',
   path: '/api/v1/auth/verify-email/link',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

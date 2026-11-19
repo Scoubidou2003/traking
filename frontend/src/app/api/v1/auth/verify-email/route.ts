@@ -7,6 +7,7 @@ import { RegistrationService } from '@/server/modules/auth/services/registration
 /** GET /api/v1/auth/verify-email — backend: AuthController.verifyByLinkGet. */
 export const GET = route({
   id: 'AuthController.verifyByLinkGet',
+  method: 'GET',
   path: '/api/v1/auth/verify-email',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

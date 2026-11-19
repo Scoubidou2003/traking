@@ -7,6 +7,7 @@ import { LocationsService } from '@/server/modules/locations/locations.service';
 /** GET /api/v1/tours/:id/trace — backend: LocationsController.trace. */
 export const GET = route({
   id: 'LocationsController.trace',
+  method: 'GET',
   path: '/api/v1/tours/:id/trace',
   access: { permissions: [P.LOCATIONS_HISTORY] },
   params: { id: parseUUID },

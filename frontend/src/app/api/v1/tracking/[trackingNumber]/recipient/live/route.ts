@@ -6,6 +6,7 @@ import { OptionalTokenQueryDto } from '@/server/modules/public-services/dto/http
 /** GET /api/v1/tracking/:trackingNumber/recipient/live — backend: RecipientSpaceController.live. */
 export const GET = route<undefined, OptionalTokenQueryDto>({
   id: 'RecipientSpaceController.live',
+  method: 'GET',
   path: '/api/v1/tracking/:trackingNumber/recipient/live',
   public: true,
   throttle: { limit: 30, ttl: 60_000 },

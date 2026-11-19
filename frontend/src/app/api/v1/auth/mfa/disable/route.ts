@@ -6,6 +6,7 @@ import { MfaService } from '@/server/modules/auth/services/mfa.service';
 /** POST /api/v1/auth/mfa/disable — backend: AuthController.mfaDisable. */
 export const POST = route({
   id: 'AuthController.mfaDisable',
+  method: 'POST',
   path: '/api/v1/auth/mfa/disable',
   access: { authenticated: true, stepUp: true },
   throttle: { limit: 10, ttl: 60_000 },

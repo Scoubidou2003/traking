@@ -7,6 +7,7 @@ import { CustomersService, UpdateCustomerDto } from '@/server/modules/customers/
 /** GET /api/v1/customers/:id — backend: CustomersController.findCustomer. */
 export const GET = route({
   id: 'CustomersController.findCustomer',
+  method: 'GET',
   path: '/api/v1/customers/:id',
   access: { permissions: [P.CUSTOMERS_READ] },
   params: { id: parseUUID },
@@ -17,6 +18,7 @@ export const GET = route({
 /** PATCH /api/v1/customers/:id — backend: CustomersController.updateCustomer. */
 export const PATCH = route<UpdateCustomerDto>({
   id: 'CustomersController.updateCustomer',
+  method: 'PATCH',
   path: '/api/v1/customers/:id',
   access: { permissions: [P.CUSTOMERS_MANAGE] },
   params: { id: parseUUID },

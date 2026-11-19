@@ -5,6 +5,7 @@ import { FeatureFlagsService } from '@/server/modules/feature-flags/feature-flag
 /** GET /api/v1/features — backend: FeatureFlagsController.myFeatures. */
 export const GET = route({
   id: 'FeatureFlagsController.myFeatures',
+  method: 'GET',
   path: '/api/v1/features',
   access: { authenticated: true },
   doc: { tag: 'Feature flags' },

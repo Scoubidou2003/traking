@@ -7,6 +7,7 @@ import { SetOrganizationStatusDto } from '@/server/modules/organizations/dto/org
 /** POST /api/v1/platform/organizations/:id/status — backend: PlatformController.setStatus. */
 export const POST = route<SetOrganizationStatusDto>({
   id: 'PlatformController.setStatus',
+  method: 'POST',
   path: '/api/v1/platform/organizations/:id/status',
   access: { permissions: ['tenants:manage'], stepUp: true },
   status: 200,

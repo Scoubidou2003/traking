@@ -7,6 +7,7 @@ import { AgenciesService, UpdateAgencyDto } from '@/server/modules/agencies/agen
 /** GET /api/v1/agencies/:id — backend: AgenciesController.findOne. */
 export const GET = route({
   id: 'AgenciesController.findOne',
+  method: 'GET',
   path: '/api/v1/agencies/:id',
   access: { permissions: [P.AGENCIES_READ] },
   params: { id: parseUUID },
@@ -17,6 +18,7 @@ export const GET = route({
 /** PATCH /api/v1/agencies/:id — backend: AgenciesController.update. */
 export const PATCH = route<UpdateAgencyDto>({
   id: 'AgenciesController.update',
+  method: 'PATCH',
   path: '/api/v1/agencies/:id',
   access: { permissions: [P.AGENCIES_MANAGE] },
   params: { id: parseUUID },

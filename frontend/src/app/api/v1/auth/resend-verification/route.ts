@@ -7,6 +7,7 @@ import { ResendVerificationDto } from '@/server/modules/auth/dto/verify-email.dt
 /** POST /api/v1/auth/resend-verification — backend: AuthController.resendVerification. */
 export const POST = route<ResendVerificationDto>({
   id: 'AuthController.resendVerification',
+  method: 'POST',
   path: '/api/v1/auth/resend-verification',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

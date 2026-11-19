@@ -7,6 +7,7 @@ import { CustomerSpaceService } from '@/server/modules/public-services/customer-
 /** GET /api/v1/me/shipments/:id/qr.svg — backend: CustomerSpaceController.qr. */
 export const GET = route({
   id: 'CustomerSpaceController.qr',
+  method: 'GET',
   path: '/api/v1/me/shipments/:id/qr.svg',
   access: { permissions: [P.CUSTOMER_SELF] },
   params: { id: parseUUID },

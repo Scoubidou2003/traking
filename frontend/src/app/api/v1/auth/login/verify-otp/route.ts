@@ -8,6 +8,7 @@ import { projectUser, requestContext, setRefreshCookie } from '@/server/modules/
 /** POST /api/v1/auth/login/verify-otp — backend: AuthController.verifyLoginOtp. */
 export const POST = route<VerifyLoginOtpDto>({
   id: 'AuthController.verifyLoginOtp',
+  method: 'POST',
   path: '/api/v1/auth/login/verify-otp',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

@@ -15,6 +15,7 @@ const CONTENT_TYPES: Record<string, string> = {
 /** GET /api/v1/storage/local/:token — backend: LocalFilesController.download. */
 export const GET = route({
   id: 'LocalFilesController.download',
+  method: 'GET',
   path: '/api/v1/storage/local/:token',
   public: true,
   doc: { tag: 'Files' },

@@ -9,6 +9,7 @@ import { requestContext } from '@/server/modules/auth/auth.http';
 /** POST /api/v1/auth/login/request-otp — backend: AuthController.requestLoginOtp. */
 export const POST = route<RequestLoginOtpDto>({
   id: 'AuthController.requestLoginOtp',
+  method: 'POST',
   path: '/api/v1/auth/login/request-otp',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

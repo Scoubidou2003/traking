@@ -7,6 +7,7 @@ import { projectUser, requestContext, setRefreshCookie } from '@/server/modules/
 /** POST /api/v1/auth/login — backend: AuthController.login. */
 export const POST = route({
   id: 'AuthController.login',
+  method: 'POST',
   path: '/api/v1/auth/login',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

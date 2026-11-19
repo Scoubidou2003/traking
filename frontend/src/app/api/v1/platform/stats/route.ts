@@ -5,6 +5,7 @@ import { OrganizationsService } from '@/server/modules/organizations/organizatio
 /** GET /api/v1/platform/stats — backend: PlatformController.stats. */
 export const GET = route({
   id: 'PlatformController.stats',
+  method: 'GET',
   path: '/api/v1/platform/stats',
   access: { permissions: ['tenants:read'] },
   doc: { tag: 'Platform' },

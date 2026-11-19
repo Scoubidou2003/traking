@@ -5,6 +5,7 @@ import { auditStream, SSE_HEADERS } from '@/server/modules/audit/audit-stream';
 /** GET /api/v1/admin/audit/stream — backend: AuditController.stream. */
 export const GET = route({
   id: 'AuditController.stream',
+  method: 'GET',
   path: '/api/v1/admin/audit/stream',
   access: { permissions: ['audit:read'] },
   throttle: false,

@@ -8,6 +8,7 @@ import { requestContext } from '@/server/modules/auth/auth.http';
 /** POST /api/v1/auth/register — backend: AuthController.register. */
 export const POST = route<RegisterDto>({
   id: 'AuthController.register',
+  method: 'POST',
   path: '/api/v1/auth/register',
   public: true,
   throttle: { limit: 10, ttl: 60_000 },

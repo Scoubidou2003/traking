@@ -6,6 +6,7 @@ import { CarrierPointsQueryDto } from '@/server/modules/public-services/dto/http
 /** GET /api/v1/public/points — backend: PublicServicesController.points. */
 export const GET = route<undefined, CarrierPointsQueryDto>({
   id: 'PublicServicesController.points',
+  method: 'GET',
   path: '/api/v1/public/points',
   public: true,
   query: CarrierPointsQueryDto,

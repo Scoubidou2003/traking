@@ -8,6 +8,7 @@ import { HandleRequestDto } from '@/server/modules/public-services/dto/http.dto'
 /** PATCH /api/v1/requests/messages/:id — backend: RequestsController.handleMessage. */
 export const PATCH = route<HandleRequestDto>({
   id: 'RequestsController.handleMessage',
+  method: 'PATCH',
   path: '/api/v1/requests/messages/:id',
   access: { permissions: [P.REQUESTS_MANAGE] },
   params: { id: parseUUID },

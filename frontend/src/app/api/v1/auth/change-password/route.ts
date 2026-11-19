@@ -7,6 +7,7 @@ import { ChangePasswordDto } from '@/server/modules/auth/dto/change-password.dto
 /** POST /api/v1/auth/change-password — backend: AuthController.changePassword. */
 export const POST = route<ChangePasswordDto>({
   id: 'AuthController.changePassword',
+  method: 'POST',
   path: '/api/v1/auth/change-password',
   access: { authenticated: true },
   throttle: { limit: 10, ttl: 60_000 },

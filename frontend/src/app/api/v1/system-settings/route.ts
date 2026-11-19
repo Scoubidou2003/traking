@@ -7,6 +7,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/system-settings — backend: SystemSettingsController.list. */
 export const GET = route({
   id: 'SystemSettingsController.list',
+  method: 'GET',
   path: '/api/v1/system-settings',
   access: { permissions: ['system:settings:read'] },
   doc: { tag: 'System settings' },
@@ -17,6 +18,7 @@ export const GET = route({
 /** PUT /api/v1/system-settings — backend: SystemSettingsController.upsert. */
 export const PUT = route<UpsertSystemSettingDto>({
   id: 'SystemSettingsController.upsert',
+  method: 'PUT',
   path: '/api/v1/system-settings',
   access: { permissions: ['system:settings:manage'] },
   audit: { action: AuditAction.SYSTEM_SETTING_UPDATED, resource: 'system-setting' },

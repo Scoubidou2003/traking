@@ -9,6 +9,7 @@ import { PlaceDto } from '@/server/modules/dispatch/dto/http.dto';
 /** POST /api/v1/dispatch/parcels/:id/locate — backend: DispatchController.locate. */
 export const POST = route<PlaceDto>({
   id: 'DispatchController.locate',
+  method: 'POST',
   path: '/api/v1/dispatch/parcels/:id/locate',
   access: { permissions: [P.TOURS_MANAGE] },
   throttle: { limit: 30, ttl: 60_000 },

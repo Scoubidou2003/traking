@@ -8,6 +8,7 @@ import { ReorderStopsDto } from '@/server/modules/tours/dto/tours.dto';
 /** POST /api/v1/tours/:id/reorder — backend: ToursController.reorder. */
 export const POST = route<ReorderStopsDto>({
   id: 'ToursController.reorder',
+  method: 'POST',
   path: '/api/v1/tours/:id/reorder',
   access: { permissions: [P.TOURS_MANAGE] },
   status: 200,

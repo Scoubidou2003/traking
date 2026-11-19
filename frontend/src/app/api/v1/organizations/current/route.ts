@@ -7,6 +7,7 @@ import { UpdateCurrentOrganizationDto } from '@/server/modules/organizations/dto
 /** GET /api/v1/organizations/current — backend: CurrentOrganizationController.current. */
 export const GET = route({
   id: 'CurrentOrganizationController.current',
+  method: 'GET',
   path: '/api/v1/organizations/current',
   access: { permissions: [P.ORG_READ] },
   doc: { tag: 'Organization' },
@@ -16,6 +17,7 @@ export const GET = route({
 /** PATCH /api/v1/organizations/current — backend: CurrentOrganizationController.update. */
 export const PATCH = route<UpdateCurrentOrganizationDto>({
   id: 'CurrentOrganizationController.update',
+  method: 'PATCH',
   path: '/api/v1/organizations/current',
   access: { permissions: [P.ORG_MANAGE] },
   body: UpdateCurrentOrganizationDto,

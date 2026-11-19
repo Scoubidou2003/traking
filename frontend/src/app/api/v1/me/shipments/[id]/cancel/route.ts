@@ -7,6 +7,7 @@ import { CustomerSpaceService } from '@/server/modules/public-services/customer-
 /** POST /api/v1/me/shipments/:id/cancel — backend: CustomerSpaceController.cancel. */
 export const POST = route({
   id: 'CustomerSpaceController.cancel',
+  method: 'POST',
   path: '/api/v1/me/shipments/:id/cancel',
   access: { permissions: [P.CUSTOMER_SELF] },
   status: 200,

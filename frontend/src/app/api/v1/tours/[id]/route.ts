@@ -7,6 +7,7 @@ import { ToursService } from '@/server/modules/tours/tours.service';
 /** GET /api/v1/tours/:id — backend: ToursController.findOne. */
 export const GET = route({
   id: 'ToursController.findOne',
+  method: 'GET',
   path: '/api/v1/tours/:id',
   access: { permissions: [P.TOURS_READ] },
   params: { id: parseUUID },

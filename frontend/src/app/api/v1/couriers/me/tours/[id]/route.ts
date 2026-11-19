@@ -7,6 +7,7 @@ import { ToursService } from '@/server/modules/tours/tours.service';
 /** GET /api/v1/couriers/me/tours/:id — backend: ToursController.courierTour. */
 export const GET = route({
   id: 'ToursController.courierTour',
+  method: 'GET',
   path: '/api/v1/couriers/me/tours/:id',
   access: { permissions: [P.COURIER_SELF] },
   params: { id: parseUUID },

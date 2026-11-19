@@ -6,6 +6,7 @@ import { DashboardQueryDto, DashboardService } from '@/server/modules/dashboard/
 /** GET /api/v1/dashboard/delivery-performance — backend: DashboardController.performance. */
 export const GET = route<undefined, DashboardQueryDto>({
   id: 'DashboardController.performance',
+  method: 'GET',
   path: '/api/v1/dashboard/delivery-performance',
   access: { permissions: [P.DASHBOARD_READ] },
   query: DashboardQueryDto,

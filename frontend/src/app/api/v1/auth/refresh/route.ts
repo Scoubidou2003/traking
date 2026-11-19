@@ -7,6 +7,7 @@ import { REFRESH_COOKIE, requestContext, setRefreshCookie } from '@/server/modul
 /** POST /api/v1/auth/refresh — backend: AuthController.refresh. */
 export const POST = route({
   id: 'AuthController.refresh',
+  method: 'POST',
   path: '/api/v1/auth/refresh',
   public: true,
   throttle: { limit: 60, ttl: 60_000 },

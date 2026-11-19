@@ -10,6 +10,7 @@ import {
 /** GET /api/v1/agencies — backend: AgenciesController.list. */
 export const GET = route<undefined, ListAgenciesQueryDto>({
   id: 'AgenciesController.list',
+  method: 'GET',
   path: '/api/v1/agencies',
   access: { permissions: [P.AGENCIES_READ] },
   query: ListAgenciesQueryDto,
@@ -20,6 +21,7 @@ export const GET = route<undefined, ListAgenciesQueryDto>({
 /** POST /api/v1/agencies — backend: AgenciesController.create. */
 export const POST = route<CreateAgencyDto>({
   id: 'AgenciesController.create',
+  method: 'POST',
   path: '/api/v1/agencies',
   access: { permissions: [P.AGENCIES_MANAGE] },
   body: CreateAgencyDto,

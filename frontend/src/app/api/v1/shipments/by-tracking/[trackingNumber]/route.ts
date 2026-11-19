@@ -6,6 +6,7 @@ import { ShipmentsService } from '@/server/modules/shipments/shipments.service';
 /** GET /api/v1/shipments/by-tracking/:trackingNumber — backend: ShipmentsController.byTracking. */
 export const GET = route({
   id: 'ShipmentsController.byTracking',
+  method: 'GET',
   path: '/api/v1/shipments/by-tracking/:trackingNumber',
   access: { permissions: [P.SHIPMENTS_READ] },
   doc: { tag: 'Shipments' },

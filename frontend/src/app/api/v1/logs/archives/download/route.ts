@@ -6,6 +6,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/logs/archives/download — backend: LogsController.download. */
 export const GET = route({
   id: 'LogsController.download',
+  method: 'GET',
   path: '/api/v1/logs/archives/download',
   access: { permissions: ['logs:read'] },
   audit: { action: AuditAction.RESOURCE_ACCESSED, resource: 'log-archive' },

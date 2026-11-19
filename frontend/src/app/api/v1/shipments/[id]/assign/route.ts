@@ -8,6 +8,7 @@ import { AssignShipmentDto } from '@/server/modules/shipments/dto/shipments.dto'
 /** POST /api/v1/shipments/:id/assign — backend: ShipmentsController.assign. */
 export const POST = route<AssignShipmentDto>({
   id: 'ShipmentsController.assign',
+  method: 'POST',
   path: '/api/v1/shipments/:id/assign',
   access: { permissions: [P.SHIPMENTS_ASSIGN] },
   status: 200,

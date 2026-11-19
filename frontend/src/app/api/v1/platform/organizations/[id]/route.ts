@@ -6,6 +6,7 @@ import { OrganizationsService } from '@/server/modules/organizations/organizatio
 /** GET /api/v1/platform/organizations/:id — backend: PlatformController.findOne. */
 export const GET = route({
   id: 'PlatformController.findOne',
+  method: 'GET',
   path: '/api/v1/platform/organizations/:id',
   access: { permissions: ['tenants:read'] },
   params: { id: parseUUID },

@@ -7,6 +7,7 @@ import { ListShipmentsQueryDto } from '@/server/modules/shipments/dto/shipments.
 /** GET /api/v1/shipments/export.csv — backend: ShipmentsController.export. */
 export const GET = route<undefined, ListShipmentsQueryDto>({
   id: 'ShipmentsController.export',
+  method: 'GET',
   path: '/api/v1/shipments/export.csv',
   access: { permissions: [P.SHIPMENTS_EXPORT] },
   query: ListShipmentsQueryDto,

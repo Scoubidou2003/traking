@@ -7,6 +7,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/permissions/:id — backend: PermissionsController.findOne. */
 export const GET = route({
   id: 'PermissionsController.findOne',
+  method: 'GET',
   path: '/api/v1/permissions/:id',
   access: { permissions: ['permissions:read'] },
   params: { id: parseUUID },
@@ -17,6 +18,7 @@ export const GET = route({
 /** DELETE /api/v1/permissions/:id — backend: PermissionsController.remove. */
 export const DELETE = route({
   id: 'PermissionsController.remove',
+  method: 'DELETE',
   path: '/api/v1/permissions/:id',
   access: { permissions: ['permissions:delete'] },
   audit: { action: AuditAction.PERMISSION_DELETED, resource: 'permission' },

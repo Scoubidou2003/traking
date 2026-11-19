@@ -6,6 +6,7 @@ import { AuditAction } from '@/server/modules/audit/audit-actions';
 /** GET /api/v1/system-settings/:key — backend: SystemSettingsController.findOne. */
 export const GET = route({
   id: 'SystemSettingsController.findOne',
+  method: 'GET',
   path: '/api/v1/system-settings/:key',
   access: { permissions: ['system:settings:read'] },
   doc: { tag: 'System settings' },
@@ -19,6 +20,7 @@ export const GET = route({
 /** DELETE /api/v1/system-settings/:key — backend: SystemSettingsController.remove. */
 export const DELETE = route({
   id: 'SystemSettingsController.remove',
+  method: 'DELETE',
   path: '/api/v1/system-settings/:key',
   access: { permissions: ['system:settings:manage'] },
   audit: { action: AuditAction.SYSTEM_SETTING_DELETED, resource: 'system-setting' },

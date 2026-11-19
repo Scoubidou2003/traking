@@ -5,6 +5,7 @@ import { HealthService } from '@/server/modules/health/health.service';
 /** GET /api/v1/health/live — backend: HealthController.live (public, never rate limited). */
 export const GET = route({
   id: 'HealthController.live',
+  method: 'GET',
   path: '/api/v1/health/live',
   public: true,
   throttle: false,

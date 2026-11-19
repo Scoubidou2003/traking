@@ -6,6 +6,7 @@ import { TokenQueryDto } from '@/server/modules/public-services/dto/http.dto';
 /** GET /api/v1/tracking/:trackingNumber/recipient/options — backend: RecipientSpaceController.options. */
 export const GET = route<undefined, TokenQueryDto>({
   id: 'RecipientSpaceController.options',
+  method: 'GET',
   path: '/api/v1/tracking/:trackingNumber/recipient/options',
   public: true,
   query: TokenQueryDto,

@@ -5,6 +5,7 @@ import { MfaService } from '@/server/modules/auth/services/mfa.service';
 /** GET /api/v1/auth/mfa — backend: AuthController.mfaStatus. */
 export const GET = route({
   id: 'AuthController.mfaStatus',
+  method: 'GET',
   path: '/api/v1/auth/mfa',
   access: { authenticated: true },
   throttle: { limit: 10, ttl: 60_000 },

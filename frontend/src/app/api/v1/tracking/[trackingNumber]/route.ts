@@ -5,6 +5,7 @@ import { TrackingService } from '@/server/modules/tracking/tracking.service';
 /** GET /api/v1/tracking/:trackingNumber — backend: TrackingController.lookup. */
 export const GET = route({
   id: 'TrackingController.lookup',
+  method: 'GET',
   path: '/api/v1/tracking/:trackingNumber',
   public: true,
   throttle: { limit: 30, ttl: 60_000 },

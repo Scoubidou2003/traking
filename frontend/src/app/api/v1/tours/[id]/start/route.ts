@@ -7,6 +7,7 @@ import { ToursService } from '@/server/modules/tours/tours.service';
 /** POST /api/v1/tours/:id/start — backend: ToursController.start. */
 export const POST = route({
   id: 'ToursController.start',
+  method: 'POST',
   path: '/api/v1/tours/:id/start',
   access: { permissions: [P.COURIER_SELF] },
   status: 200,

@@ -6,6 +6,7 @@ import { ContactDto } from '@/server/modules/public-services/dto/public-services
 /** POST /api/v1/public/contact — backend: PublicServicesController.contact. */
 export const POST = route<ContactDto>({
   id: 'PublicServicesController.contact',
+  method: 'POST',
   path: '/api/v1/public/contact',
   public: true,
   throttle: { limit: 5, ttl: 60_000 },

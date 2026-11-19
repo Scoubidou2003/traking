@@ -8,7 +8,7 @@ import { inject } from '../core/di';
 import { settle as settleEvents } from '../core/events';
 import { AuditService } from '../modules/audit/audit.service';
 import type { AuditMeta } from '../modules/audit/decorators/audit.decorator';
-import type { RouteDoc } from '../openapi/registry';
+import { registerRoute, type RegisteredRoute, type RouteDoc } from '../openapi/registry';
 import { startAudit } from './audit';
 import { isMultipart, parseMultipart, type MultipartSpec } from './multipart';
 import { toServiceRequest, type Request } from './request';
@@ -85,6 +85,8 @@ export interface RouteDefinition<TBody, TQuery, TParams extends RouteParams> {
    * "<Controller>-<handler>", e.g. 'AuthController.login'.
    */
   id: string;
+  /** HTTP method of the export (documented in /docs). */
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /**
    * Route pattern, Express style (e.g. /api/v1/shipments/:id): the audit
    * trail derives the resource from it and /docs documents it.
@@ -186,6 +188,7 @@ export function route<
   TQuery = Record<string, string | string[]>,
   TParams extends RouteParams = RouteParams,
 >(def: RouteDefinition<TBody, TQuery, TParams>) {
+  registerRoute(def as unknown as RegisteredRoute);
   return async (req: NextRequest, segment: { params: Promise<TParams> }): Promise<Response> => {
     const requestId = randomUUID();
     const started = Date.now();

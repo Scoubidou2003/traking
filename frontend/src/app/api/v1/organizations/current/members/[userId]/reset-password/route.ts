@@ -7,6 +7,7 @@ import { MembersService } from '@/server/modules/organizations/members.service';
 /** POST /api/v1/organizations/current/members/:userId/reset-password — backend: CurrentOrganizationController.resetPassword. */
 export const POST = route({
   id: 'CurrentOrganizationController.resetPassword',
+  method: 'POST',
   path: '/api/v1/organizations/current/members/:userId/reset-password',
   access: { permissions: [P.MEMBERS_MANAGE] },
   status: 200,

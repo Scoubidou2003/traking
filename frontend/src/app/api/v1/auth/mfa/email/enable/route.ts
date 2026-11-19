@@ -6,6 +6,7 @@ import { MfaService } from '@/server/modules/auth/services/mfa.service';
 /** POST /api/v1/auth/mfa/email/enable — backend: AuthController.mfaEnableEmail. */
 export const POST = route({
   id: 'AuthController.mfaEnableEmail',
+  method: 'POST',
   path: '/api/v1/auth/mfa/email/enable',
   access: { authenticated: true, stepUp: true },
   throttle: { limit: 10, ttl: 60_000 },

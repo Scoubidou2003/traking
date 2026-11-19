@@ -7,6 +7,7 @@ import { CreateMemberDto } from '@/server/modules/organizations/dto/organization
 /** GET /api/v1/organizations/current/members — backend: CurrentOrganizationController.listMembers. */
 export const GET = route({
   id: 'CurrentOrganizationController.listMembers',
+  method: 'GET',
   path: '/api/v1/organizations/current/members',
   access: { permissions: [P.MEMBERS_READ] },
   doc: { tag: 'Organization' },
@@ -16,6 +17,7 @@ export const GET = route({
 /** POST /api/v1/organizations/current/members — backend: CurrentOrganizationController.createMember. */
 export const POST = route<CreateMemberDto>({
   id: 'CurrentOrganizationController.createMember',
+  method: 'POST',
   path: '/api/v1/organizations/current/members',
   access: { permissions: [P.MEMBERS_MANAGE] },
   body: CreateMemberDto,

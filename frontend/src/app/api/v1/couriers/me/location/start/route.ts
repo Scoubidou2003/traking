@@ -6,6 +6,7 @@ import { LocationsService, TourTrackingDto } from '@/server/modules/locations/lo
 /** POST /api/v1/couriers/me/location/start — backend: LocationsController.start. */
 export const POST = route<TourTrackingDto>({
   id: 'LocationsController.start',
+  method: 'POST',
   path: '/api/v1/couriers/me/location/start',
   access: { permissions: [P.COURIER_SELF] },
   status: 200,
