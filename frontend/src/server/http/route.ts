@@ -6,7 +6,12 @@ import { logger } from '../logging/logger';
 import { clientIp, normalizeIp } from './client-ip';
 import { requestContextStorage } from './context';
 import { toErrorResult } from './errors';
-import { HttpException, HttpStatus, PayloadTooLargeException, ThrottlerException } from './exceptions';
+import {
+  HttpException,
+  HttpStatus,
+  PayloadTooLargeException,
+  ThrottlerException,
+} from './exceptions';
 import { throttle, type ThrottleOverride } from './throttle';
 import { validateDto, type DtoClass } from './validation';
 
@@ -149,9 +154,11 @@ function serialize(result: unknown, status: number, headers: Headers): Response 
   return new Response(String(result), { status, headers });
 }
 
-export function route<TBody = undefined, TQuery = Record<string, string | string[]>, TParams extends RouteParams = RouteParams>(
-  def: RouteDefinition<TBody, TQuery, TParams>
-) {
+export function route<
+  TBody = undefined,
+  TQuery = Record<string, string | string[]>,
+  TParams extends RouteParams = RouteParams,
+>(def: RouteDefinition<TBody, TQuery, TParams>) {
   return async (req: NextRequest, segment: { params: Promise<TParams> }): Promise<Response> => {
     const requestId = randomUUID();
     const started = Date.now();
@@ -182,7 +189,11 @@ export function route<TBody = undefined, TQuery = Record<string, string | string
         }
 
         if (authenticator) {
-          ({ user } = await authenticator(req, { id: def.id, public: !!def.public, auth: def.auth }, ip));
+          ({ user } = await authenticator(
+            req,
+            { id: def.id, public: !!def.public, auth: def.auth },
+            ip
+          ));
         } else if (!def.public) {
           throw new Error(`No authenticator installed for protected route ${def.id}`);
         }
@@ -206,7 +217,11 @@ export function route<TBody = undefined, TQuery = Record<string, string | string
         finish(req.method, path, response.status, started, user?.id);
         return response;
       } catch (exception) {
-        const { status, body: errorBody, headers: extra } = toErrorResult(exception, {
+        const {
+          status,
+          body: errorBody,
+          headers: extra,
+        } = toErrorResult(exception, {
           url: path,
           method: req.method,
           requestId,

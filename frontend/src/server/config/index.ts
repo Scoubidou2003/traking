@@ -38,7 +38,9 @@ function byPath(source: unknown, path: string): unknown {
  * path; `defaultValue` when all are undefined.
  */
 export class ConfigService {
-  get<T = unknown>(path: string, defaultValue?: T): T {
+  // `any` by default, as @nestjs/config: callers type the value they read.
+
+  get<T = any>(path: string, defaultValue?: T): T {
     const { validated: env, internal: tree } = load();
     const fromValidated = env[path];
     if (fromValidated !== undefined) return fromValidated as T;
@@ -48,7 +50,7 @@ export class ConfigService {
     return (fromTree === undefined ? defaultValue : fromTree) as T;
   }
 
-  getOrThrow<T = unknown>(path: string): T {
+  getOrThrow<T = any>(path: string): T {
     const value = this.get<T>(path);
     if (value === undefined) throw new TypeError(`Configuration key "${path}" does not exist`);
     return value;

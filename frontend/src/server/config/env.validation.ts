@@ -162,7 +162,7 @@ export class EnvironmentVariables {
   STORAGE_PROVIDER?: StorageProviderName;
 
   // S3_BUCKET is required in prod-like envs unless the legacy AWS_S3_BUCKET_NAME is set.
-  @ValidateIf((env) => isS3Required(env) && !env.AWS_S3_BUCKET_NAME)
+  @ValidateIf(env => isS3Required(env) && !env.AWS_S3_BUCKET_NAME)
   @IsNotEmpty({
     message:
       'S3_BUCKET (or AWS_S3_BUCKET_NAME) is required when STORAGE_PROVIDER=s3 in staging/production',
@@ -173,7 +173,7 @@ export class EnvironmentVariables {
   @IsString()
   AWS_S3_BUCKET_NAME?: string;
 
-  @ValidateIf((env) => isS3Required(env) && !env.AWS_ACCESS_KEY_ID)
+  @ValidateIf(env => isS3Required(env) && !env.AWS_ACCESS_KEY_ID)
   @IsNotEmpty({
     message:
       'S3_ACCESS_KEY_ID (or AWS_ACCESS_KEY_ID) is required when STORAGE_PROVIDER=s3 in staging/production',
@@ -184,7 +184,7 @@ export class EnvironmentVariables {
   @IsString()
   AWS_ACCESS_KEY_ID?: string;
 
-  @ValidateIf((env) => isS3Required(env) && !env.AWS_SECRET_ACCESS_KEY)
+  @ValidateIf(env => isS3Required(env) && !env.AWS_SECRET_ACCESS_KEY)
   @IsNotEmpty({
     message:
       'S3_SECRET_ACCESS_KEY (or AWS_SECRET_ACCESS_KEY) is required when STORAGE_PROVIDER=s3 in staging/production',
@@ -223,26 +223,26 @@ export class EnvironmentVariables {
   @IsEnum(EmailProvider, { message: 'EMAIL_PROVIDER must be one of: smtp, ses, sendgrid' })
   EMAIL_PROVIDER?: EmailProvider;
 
-  @ValidateIf((env) => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
+  @ValidateIf(env => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
   @IsNotEmpty({ message: 'SMTP_HOST is required when EMAIL_PROVIDER=smtp in staging/production' })
   SMTP_HOST?: string;
 
-  @ValidateIf((env) => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
+  @ValidateIf(env => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
   @IsNotEmpty({ message: 'SMTP_USER is required when EMAIL_PROVIDER=smtp in staging/production' })
   SMTP_USER?: string;
 
-  @ValidateIf((env) => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
+  @ValidateIf(env => isProdLike(env) && emailProviderOf(env) === EmailProvider.Smtp)
   @IsNotEmpty({ message: 'SMTP_PASS is required when EMAIL_PROVIDER=smtp in staging/production' })
   SMTP_PASS?: string;
 
-  @ValidateIf((env) => isProdLike(env) && emailProviderOf(env) === EmailProvider.Sendgrid)
+  @ValidateIf(env => isProdLike(env) && emailProviderOf(env) === EmailProvider.Sendgrid)
   @IsNotEmpty({
     message: 'SENDGRID_API_KEY is required when EMAIL_PROVIDER=sendgrid in staging/production',
   })
   SENDGRID_API_KEY?: string;
 
   /** Where the public contact form's messages are emailed. */
-  @ValidateIf((env) => !!env.CONTACT_INBOX_EMAIL?.trim())
+  @ValidateIf(env => !!env.CONTACT_INBOX_EMAIL?.trim())
   @IsEmail({}, { message: 'CONTACT_INBOX_EMAIL must be an email address' })
   CONTACT_INBOX_EMAIL?: string;
 
@@ -299,16 +299,16 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
 
   if (errors.length > 0) {
     const details = errors
-      .map((error) => {
+      .map(error => {
         const constraints = error.constraints ? Object.values(error.constraints) : ['is invalid'];
-        return constraints.map((message) => `  - ${message}`).join('\n');
+        return constraints.map(message => `  - ${message}`).join('\n');
       })
       .join('\n');
 
     throw new Error(
       `Invalid environment configuration — the application cannot start.\n` +
         `Fix the following ${errors.length} problem(s) in your .env / environment:\n` +
-        `${details}\n`,
+        `${details}\n`
     );
   }
 

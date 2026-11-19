@@ -58,7 +58,10 @@ describe('i18n', () => {
     const { pick } = backend('nestjs-i18n/dist/utils/accept-language-parser.js');
     for (const header of ['fr-CA', 'en-GB;q=0.4,fr;q=0.8', 'pt-BR', 'EN', 'fr-Latn-FR', '*']) {
       const expected = pick(['en', 'fr'], header) ?? pick(['en', 'fr'], header, { loose: true });
-      const got = resolveRequestLanguage(new URL('http://x/'), new Headers({ 'accept-language': header }));
+      const got = resolveRequestLanguage(
+        new URL('http://x/'),
+        new Headers({ 'accept-language': header })
+      );
       expect(got).toBe(expected ?? 'en');
     }
   });

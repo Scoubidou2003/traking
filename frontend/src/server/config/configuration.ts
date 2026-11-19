@@ -267,7 +267,7 @@ function requireEnv(key: string, value: string | undefined): string {
   if (!value || value.trim() === '') {
     throw new Error(
       `Missing required environment variable: ${key}\n` +
-        `Please set ${key} in your .env file or environment.`,
+        `Please set ${key} in your .env file or environment.`
     );
   }
   return value;
@@ -324,7 +324,7 @@ const configuration = (): Configuration => {
     },
     cors: {
       origin: process.env.CORS_ORIGIN
-        ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+        ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
         : ['http://localhost:3000', 'http://localhost:3001'],
     },
     throttle: {
@@ -361,7 +361,7 @@ const configuration = (): Configuration => {
       dbTimeoutMs: toNumber(process.env.HEALTH_DB_TIMEOUT_MS, HEALTH_DEFAULTS.dbTimeoutMs),
       storageTimeoutMs: toNumber(
         process.env.HEALTH_STORAGE_TIMEOUT_MS,
-        HEALTH_DEFAULTS.storageTimeoutMs,
+        HEALTH_DEFAULTS.storageTimeoutMs
       ),
       smtpTimeoutMs: toNumber(process.env.HEALTH_SMTP_TIMEOUT_MS, HEALTH_DEFAULTS.smtpTimeoutMs),
       smtpCacheMs: toNumber(process.env.HEALTH_SMTP_CACHE_MS, HEALTH_DEFAULTS.smtpCacheMs),
@@ -399,7 +399,7 @@ const configuration = (): Configuration => {
       loginLockoutDurationMinutes: parseInt(process.env.LOGIN_LOCKOUT_DURATION_MINUTES || '15', 10),
       loginLockoutMaxDurationMinutes: parseInt(
         process.env.LOGIN_LOCKOUT_MAX_DURATION_MINUTES || '60',
-        10,
+        10
       ),
       verificationCodeLength: parseInt(process.env.VERIFICATION_CODE_LENGTH || '6', 10),
       loginOtpTtlMinutes: parseInt(process.env.LOGIN_OTP_TTL_MINUTES || '5', 10),
@@ -410,8 +410,8 @@ const configuration = (): Configuration => {
       stepUpTtlMinutes: parseInt(process.env.STEP_UP_TTL_MINUTES || '10', 10),
       systemAdminIpAllowlist: (process.env.SYSTEM_ADMIN_IP_ALLOWLIST || '')
         .split(',')
-        .map((ip) => ip.trim())
-        .filter((ip) => ip.length > 0),
+        .map(ip => ip.trim())
+        .filter(ip => ip.length > 0),
     },
     aws: {
       accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
@@ -452,7 +452,7 @@ const configuration = (): Configuration => {
       defaultLanguage: process.env.I18N_DEFAULT_LANGUAGE || 'en',
       fallbackLanguage: process.env.I18N_FALLBACK_LANGUAGE || 'en',
       supportedLanguages: process.env.I18N_SUPPORTED_LANGUAGES
-        ? process.env.I18N_SUPPORTED_LANGUAGES.split(',').map((lang) => lang.trim())
+        ? process.env.I18N_SUPPORTED_LANGUAGES.split(',').map(lang => lang.trim())
         : ['en', 'fr'],
     },
   };

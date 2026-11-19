@@ -23,10 +23,10 @@ export const COUNTRIES: readonly CountryInfo[] = COUNTRY_ROWS.map(
     usesPostalCode,
     currency,
     timezone,
-  }),
+  })
 );
 
-const BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c]));
+const BY_CODE = new Map(COUNTRIES.map(c => [c.code, c]));
 
 export function findCountry(code: string): CountryInfo | undefined {
   return BY_CODE.get(code);

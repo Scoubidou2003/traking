@@ -31,7 +31,10 @@ export async function validateDto<T extends object>(dto: DtoClass<T>, value: unk
   return object;
 }
 
-function formatValidationErrors(errors: ValidationError[], parentPath = ''): Record<string, string[]> {
+function formatValidationErrors(
+  errors: ValidationError[],
+  parentPath = ''
+): Record<string, string[]> {
   const formatted: Record<string, string[]> = {};
   for (const error of errors) {
     const propertyPath = parentPath ? `${parentPath}.${error.property}` : error.property;

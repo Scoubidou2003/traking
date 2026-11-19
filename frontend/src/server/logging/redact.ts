@@ -45,7 +45,7 @@ const PERSONAL_EXACT = ['name', 'address', 'lat', 'lng', 'instructions', 'delive
 /** Keys holding personal data (names, contact details, addresses, positions). */
 export function isPersonalKey(key: string): boolean {
   const k = key.toLowerCase().replace(/[-_]/g, '');
-  return PERSONAL_EXACT.includes(k) || PERSONAL_SUBSTRINGS.some((p) => k.includes(p));
+  return PERSONAL_EXACT.includes(k) || PERSONAL_SUBSTRINGS.some(p => k.includes(p));
 }
 
 export function isSensitiveKey(key: string): boolean {
@@ -53,7 +53,7 @@ export function isSensitiveKey(key: string): boolean {
   if (SENSITIVE_EXACT.includes(k)) return true;
   // Strip separators so `x-api-key` / `credit_card` match `apikey` / `creditcard`.
   const normalized = k.replace(/[-_]/g, '');
-  return SENSITIVE_SUBSTRINGS.some((p) => normalized.includes(p));
+  return SENSITIVE_SUBSTRINGS.some(p => normalized.includes(p));
 }
 
 /**
@@ -65,7 +65,7 @@ export function isSensitiveKey(key: string): boolean {
 export function redact<T>(value: T, depth = 0): T {
   if (depth > 6 || value === null || value === undefined) return value;
   if (Array.isArray(value)) {
-    return value.map((v) => redact(v, depth + 1)) as unknown as T;
+    return value.map(v => redact(v, depth + 1)) as unknown as T;
   }
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {};

@@ -21,7 +21,12 @@ export interface ThrottleResult {
 }
 
 export interface ThrottleStore {
-  increment(key: string, ttlMs: number, limit: number, blockDurationMs: number): Promise<ThrottleResult>;
+  increment(
+    key: string,
+    ttlMs: number,
+    limit: number,
+    blockDurationMs: number
+  ): Promise<ThrottleResult>;
 }
 
 interface Rec {
@@ -36,7 +41,12 @@ export class MemoryThrottleStore implements ThrottleStore {
   private readonly records = new Map<string, Rec>();
   private lastSweep = Date.now();
 
-  async increment(key: string, ttlMs: number, limit: number, blockDurationMs: number): Promise<ThrottleResult> {
+  async increment(
+    key: string,
+    ttlMs: number,
+    limit: number,
+    blockDurationMs: number
+  ): Promise<ThrottleResult> {
     const now = Date.now();
     this.sweep(now);
     let rec = this.records.get(key);
@@ -112,7 +122,9 @@ export async function throttle(
   routeId: string,
   tracker: string,
   override?: ThrottleOverride
-): Promise<{ blocked: false; headers: Record<string, string> } | { blocked: true; retryAfter: number }> {
+): Promise<
+  { blocked: false; headers: Record<string, string> } | { blocked: true; retryAfter: number }
+> {
   const limit = override?.limit ?? config.get<number>('throttle.limit', 100);
   const ttl = override?.ttl ?? config.get<number>('throttle.ttl', 60) * 1000;
   // The backend keyed by "<Controller>-<handler>-default-<ip>"; route ids play that role.
