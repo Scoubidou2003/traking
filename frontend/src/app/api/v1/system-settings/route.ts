@@ -1,0 +1,26 @@
+import { route } from '@/server/http/route';
+import { inject } from '@/server/core/di';
+import { SystemSettingsService } from '@/server/modules/system-settings/system-settings.service';
+import { UpsertSystemSettingDto } from '@/server/modules/system-settings/dto/system-settings.dto';
+import { AuditAction } from '@/server/modules/audit/audit-actions';
+
+/** GET /api/v1/system-settings — backend: SystemSettingsController.list. */
+export const GET = route({
+  id: 'SystemSettingsController.list',
+  path: '/api/v1/system-settings',
+  access: { permissions: ['system:settings:read'] },
+  doc: { tag: 'System settings' },
+  handler: ({ user }) =>
+    inject(SystemSettingsService).list(user!.permissions.includes('system:settings:manage')),
+});
+
+/** PUT /api/v1/system-settings — backend: SystemSettingsController.upsert. */
+export const PUT = route<UpsertSystemSettingDto>({
+  id: 'SystemSettingsController.upsert',
+  path: '/api/v1/system-settings',
+  access: { permissions: ['system:settings:manage'] },
+  audit: { action: AuditAction.SYSTEM_SETTING_UPDATED, resource: 'system-setting' },
+  body: UpsertSystemSettingDto,
+  doc: { tag: 'System settings' },
+  handler: ({ body, user }) => inject(SystemSettingsService).upsert(body, user!.id),
+});
