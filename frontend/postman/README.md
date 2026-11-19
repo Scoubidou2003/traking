@@ -1,3 +1,9 @@
+> Migrated with the API to the Next.js app: `baseUrl` now points at
+> http://localhost:3010/api (`npm run dev`). The former `npm run postman:e2e`
+> wrapper (which reset the admin accounts in the database) is archived in
+> `docs/api/legacy-scripts/`; run the collection directly with newman:
+> `npx newman run postman/nestjs-starter.postman_collection.json -e postman/local.postman_environment.json`.
+
 # Postman E2E suite
 
 Automated smoke test of every API endpoint.

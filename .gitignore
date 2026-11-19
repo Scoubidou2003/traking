@@ -10,8 +10,11 @@
 node_modules/
 dist/
 .next/
-backend/var/
 frontend/var/
-backend/logs/
-backend/backups/
+var/
+backups/
 *.log
+
+# Local assistant notes, never committed (as in the former backend).
+docs/api/CLAUDE.md
+docs/api/QWEN.md

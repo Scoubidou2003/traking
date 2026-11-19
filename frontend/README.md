@@ -1,3 +1,8 @@
+> **HexaTrace** — ce dossier est l'application complète (pages + API `/api/v1`).
+> Démarrage, tests et mise en production : voir le [README à la racine](../README.md)
+> et [docs/MIGRATION.md](../docs/MIGRATION.md). La suite de ce fichier décrit le
+> socle frontend d'origine.
+
 # Next.js Starter Template
 
 A production-ready Next.js boilerplate with TypeScript, full authentication, error handling, i18n, and consistent architectural patterns — ready to clone and build on.

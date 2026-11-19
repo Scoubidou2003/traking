@@ -15,7 +15,18 @@ import { AccountLockedException, BadRequestException, NotFoundException } from '
  * implementation is loaded from backend/node_modules and compared directly,
  * for as long as backend/ exists.
  */
-const backend = (path: string) => require(`../../../../../backend/node_modules/${path}`);
+const BACKEND_MODULES = `${__dirname}/../../../../../backend/node_modules`;
+const backend = (path: string) => require(`${BACKEND_MODULES}/${path}`);
+/** Parity checks against the NestJS libraries run while backend/ exists. */
+const hasBackend = (() => {
+  try {
+    require.resolve(`${BACKEND_MODULES}/@nestjs/throttler/package.json`);
+    return true;
+  } catch {
+    return false;
+  }
+})();
+const parity = hasBackend ? it : it.skip;
 
 const ctx = {
   url: '/api/v1/x',
@@ -54,7 +65,7 @@ describe('i18n', () => {
     expect(r('', {})).toBe('en');
   });
 
-  it('picks from Accept-Language exactly as the backend library does', () => {
+  parity('picks from Accept-Language exactly as the backend library does', () => {
     const { pick } = backend('nestjs-i18n/dist/utils/accept-language-parser.js');
     for (const header of ['fr-CA', 'en-GB;q=0.4,fr;q=0.8', 'pt-BR', 'EN', 'fr-Latn-FR', '*']) {
       const expected = pick(['en', 'fr'], header) ?? pick(['en', 'fr'], header, { loose: true });
@@ -68,7 +79,7 @@ describe('i18n', () => {
 });
 
 describe('client address normalization', () => {
-  it('matches @nestjs/throttler for IPv4, IPv6 subnets, loopback and mapped addresses', () => {
+  parity('matches @nestjs/throttler for IPv4, IPv6 subnets, loopback and mapped addresses', () => {
     const { normalizeIp: original } = backend('@nestjs/throttler/dist/ip.js');
     for (const ip of [
       '203.0.113.7',
@@ -107,7 +118,7 @@ describe('rate limiting', () => {
     expect(after).toMatchObject({ isBlocked: false, totalHits: 1 });
   });
 
-  it('gives the same results as the backend storage for the same sequence', async () => {
+  parity('gives the same results as the backend storage for the same sequence', async () => {
     const { ThrottlerStorageService } = backend('@nestjs/throttler/dist/throttler.service.js');
     jest.useFakeTimers({ now: 5_000_000 });
     const original = new ThrottlerStorageService();
