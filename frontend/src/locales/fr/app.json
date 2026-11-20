@@ -705,8 +705,14 @@
     "email": "E-mail",
     "latitude": "Latitude",
     "longitude": "Longitude",
-    "coordsHint": "Facultatif — pour la carte.",
-    "activeLabel": "Agence active"
+    "coordsHint": "En degrés décimaux, avec un point ou une virgule : ex. 48.8809 et 2.3553 (sud et ouest en négatif : -4.0435). Vous pouvez coller « 48.8809, 2.3553 » copié depuis une carte (clic droit sur Google Maps ou OpenStreetMap).",
+    "activeLabel": "Agence active",
+    "position": "Position sur la carte (facultatif)",
+    "locate": "Trouver depuis l’adresse",
+    "locateNotFound": "Adresse introuvable : vérifiez-la, ou saisissez les coordonnées.",
+    "badLatitude": "Latitude entre -90 et 90, ex. 48.8809",
+    "badLongitude": "Longitude entre -180 et 180, ex. 2.3553",
+    "bothCoords": "Renseignez la latitude et la longitude"
   },
   "customers": {
     "title": "Carnet d’adresses",

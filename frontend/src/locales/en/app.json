@@ -705,8 +705,14 @@
     "email": "Email",
     "latitude": "Latitude",
     "longitude": "Longitude",
-    "coordsHint": "Optional — for the map.",
-    "activeLabel": "Agency is active"
+    "coordsHint": "In decimal degrees, with a dot or a comma: e.g. 48.8809 and 2.3553 (south and west are negative: -4.0435). You can paste \"48.8809, 2.3553\" copied from a map (right-click in Google Maps or OpenStreetMap).",
+    "activeLabel": "Agency is active",
+    "position": "Position on the map (optional)",
+    "locate": "Find from the address",
+    "locateNotFound": "Address not found: check it, or enter the coordinates.",
+    "badLatitude": "Latitude between -90 and 90, e.g. 48.8809",
+    "badLongitude": "Longitude between -180 and 180, e.g. 2.3553",
+    "bothCoords": "Enter both latitude and longitude"
   },
   "customers": {
     "title": "Address book",

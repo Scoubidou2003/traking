@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Pencil, Plus } from 'lucide-react';
+import { Loader2, LocateFixed, Pencil, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -111,6 +111,34 @@ export default function AgenciesPage() {
   );
 }
 
+/**
+ * A coordinate in decimal degrees: "48.8809", "48,8809" (French comma) or
+ * " 2.3553 ". Empty → undefined; anything else → NaN (shown as an error).
+ */
+function parseCoord(raw: string, max: number): number | undefined {
+  const v = raw.trim().replace(',', '.');
+  if (!v) return undefined;
+  const n = /^[-+]?\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+  return Math.abs(n) <= max ? n : NaN;
+}
+
+// With a comma between them, both must use a dot: "48,8809" alone is one number.
+const NUM_DOT = '[-+]?\\d+\\.\\d+';
+const NUM_ANY = '[-+]?\\d+(?:[.,]\\d+)?';
+/** "48.8809, 2.3553" / "48,8809; 2,3553" / "48.8809 2.3553" → both coordinates.
+ *  A lone "48,8809" stays a single French-decimal number. */
+const PAIRS = [
+  new RegExp(`^\\s*(${NUM_DOT})\\s*,\\s*(${NUM_DOT})\\s*$`),
+  new RegExp(`^\\s*(${NUM_ANY})\\s*(?:;|\\s)\\s*(${NUM_ANY})\\s*$`),
+];
+function splitPair(raw: string): [string, string] | null {
+  for (const re of PAIRS) {
+    const m = raw.match(re);
+    if (m) return [m[1].replace(',', '.'), m[2].replace(',', '.')];
+  }
+  return null;
+}
+
 function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () => void }) {
   const t = useTranslations('app.agencies');
   const tc = useTranslations('app.common');
@@ -131,6 +159,44 @@ function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () 
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF(x => ({ ...x, [k]: e.target.value }));
+  // Pasting "48.8809, 2.3553" in either field fills both.
+  const setCoord = (k: 'latitude' | 'longitude') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const pair = splitPair(e.target.value);
+    setF(x => (pair ? { ...x, latitude: pair[0], longitude: pair[1] } : { ...x, [k]: e.target.value }));
+  };
+  const lat = parseCoord(f.latitude, 90);
+  const lng = parseCoord(f.longitude, 180);
+  const badLat = Number.isNaN(lat);
+  const badLng = Number.isNaN(lng);
+  // Both or neither: one coordinate alone does not place anything.
+  const half = !badLat && !badLng && (lat === undefined) !== (lng === undefined);
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+  const locate = async () => {
+    setLocating(true);
+    setLocateError(null);
+    try {
+      const q = [f.addressLine1, [f.postalCode, f.city].filter(Boolean).join(' ')]
+        .map(x => x.trim())
+        .filter(Boolean)
+        .join(', ');
+      const found = (await logisticsApi.geoSearch(q)).find(
+        a => !a.countryCode || !f.countryCode || a.countryCode === f.countryCode
+      );
+      if (!found) setLocateError(t('locateNotFound'));
+      else {
+        setF(x => ({
+          ...x,
+          latitude: found.latitude.toFixed(6),
+          longitude: found.longitude.toFixed(6),
+        }));
+      }
+    } catch (err) {
+      setLocateError(apiError(err).message);
+    } finally {
+      setLocating(false);
+    }
+  };
   const phone = f.phone ? toE164(f.phone, findCountry(f.countryCode)) : null;
   const body = {
     name: f.name.trim(),
@@ -141,8 +207,8 @@ function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () 
     countryCode: f.countryCode,
     phone: phone ?? undefined,
     email: f.email.trim() || undefined,
-    latitude: f.latitude ? Number(f.latitude) : undefined,
-    longitude: f.longitude ? Number(f.longitude) : undefined,
+    latitude: lat,
+    longitude: lng,
     ...(agency && { isActive: f.isActive }),
   } as Partial<Agency>;
   const m = useInvalidatingMutation(
@@ -192,22 +258,50 @@ function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () 
           <Field label={t('email')} htmlFor="email" className="sm:col-span-2">
             <Input id="email" type="email" value={f.email} onChange={set('email')} />
           </Field>
-          <Field label={t('latitude')} htmlFor="latitude" hint={t('coordsHint')}>
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+            <p className="text-sm font-medium">{t('position')}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={locate}
+              disabled={locating || !f.city.trim()}
+            >
+              {locating ? <Loader2 className="animate-spin" /> : <LocateFixed />} {t('locate')}
+            </Button>
+          </div>
+          <Field
+            label={t('latitude')}
+            htmlFor="latitude"
+            error={badLat ? t('badLatitude') : undefined}
+          >
             <Input
               id="latitude"
               inputMode="decimal"
+              placeholder="48.880900"
               value={f.latitude}
-              onChange={set('latitude')}
+              onChange={setCoord('latitude')}
             />
           </Field>
-          <Field label={t('longitude')} htmlFor="longitude">
+          <Field
+            label={t('longitude')}
+            htmlFor="longitude"
+            error={badLng ? t('badLongitude') : half ? t('bothCoords') : undefined}
+          >
             <Input
               id="longitude"
               inputMode="decimal"
+              placeholder="2.355300"
               value={f.longitude}
-              onChange={set('longitude')}
+              onChange={setCoord('longitude')}
             />
           </Field>
+          <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+            {t('coordsHint')}
+          </p>
+          {locateError && (
+            <p className="-mt-2 text-xs text-destructive sm:col-span-2">{locateError}</p>
+          )}
           {agency && (
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
               <input
@@ -225,7 +319,7 @@ function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () 
           <Button
             type="submit"
             className="sm:col-span-2"
-            disabled={m.isPending || (!!f.phone && !phone)}
+            disabled={m.isPending || (!!f.phone && !phone) || badLat || badLng || half}
           >
             {tc('save')}
           </Button>
