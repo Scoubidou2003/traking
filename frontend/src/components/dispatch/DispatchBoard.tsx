@@ -11,12 +11,12 @@ import { getMapTileConfig } from '@/lib/env';
 import { apiError } from '@/lib/logistics/format';
 import { toastService } from '@/lib/toast/toastService';
 import { logisticsApi } from '@/services/logistics/logisticsApi';
-import { useOrganization } from '@/hooks/logistics/queries';
+import { useAgencies, useOrganization } from '@/hooks/logistics/queries';
 import type { DispatchCourier, DispatchParcel } from '@/types/logistics';
 import { cn } from '@/lib/utils';
 import { courierColor } from './colors';
 import { CourierCard, DRAG_MIME } from './CourierCard';
-import { NewParcelForm, type ParcelDraft } from './NewParcelForm';
+import { draftOriginId, NewParcelForm, type ParcelDraft } from './NewParcelForm';
 import type { MapStop, MapTour } from './DispatchMap';
 import { mainArea } from './area';
 
@@ -60,6 +60,22 @@ export function DispatchBoard() {
   const [fitRequest, setFitRequest] = useState<{ points: LatLng[]; nonce: number } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const fit = (points: LatLng[]) => setFitRequest(f => ({ points, nonce: (f?.nonce ?? 0) + 1 }));
+  // Departure of the parcel being created: shown on the map with its arrival.
+  const agencies = useAgencies();
+  const departureOf = (d: ParcelDraft) => {
+    const a = agencies.data?.find(x => x.id === draftOriginId(d, agencies.data));
+    return a && a.latitude != null && a.longitude != null
+      ? { at: [a.latitude, a.longitude] as LatLng, label: `${a.code} — ${a.name}` }
+      : null;
+  };
+  const departure = creating ? departureOf(draft) : null;
+  /** Frames the departure and, once known, the arrival. */
+  const frameJourney = (d: ParcelDraft) => {
+    const from = departureOf(d);
+    if (from && d.at) fit([from.at, d.at]);
+    else if (from) setFlyTo(from.at);
+    else if (d.at) setFlyTo(d.at);
+  };
   const focusOn = (c: DispatchCourier, extra: LatLng[] = []) => {
     setFocus(c.id);
     fit([...tourPoints(c), ...extra]);
@@ -253,6 +269,7 @@ export function DispatchBoard() {
             parcels={mapParcels}
             tours={mapTours}
             draft={creating ? draft.at : null}
+            departure={departure}
             flyTo={flyTo}
             glideMs={POLL_MS}
             onParcelClick={toggle}
@@ -296,7 +313,8 @@ export function DispatchBoard() {
               draft={draft}
               onDraft={(d, fly) => {
                 setDraft(d);
-                if (fly && d.at) setFlyTo(d.at);
+                // A new departure or a picked address: show the whole journey.
+                if (fly || d.originId !== draft.originId) frameJourney(d);
               }}
               couriers={couriers}
               defaultCountry={org.data?.countryCode ?? ''}
@@ -314,7 +332,14 @@ export function DispatchBoard() {
               }}
             />
           ) : (
-            <Button className="w-full" size="lg" onClick={() => setCreating(true)}>
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={() => {
+                setCreating(true);
+                frameJourney(draft);
+              }}
+            >
               <Plus /> {t('newParcel')}
             </Button>
           )}

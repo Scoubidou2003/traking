@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, MapPin, MapPinned, Phone, Plus, User, X } from 'lucide-react';
+import { Loader2, MapPin, MapPinned, Phone, Plus, User, Warehouse, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { IconInput } from '@/components/ui/password-input';
 import { FormError } from '@/components/auth/AuthCard';
 import { logisticsApi } from '@/services/logistics/logisticsApi';
-import { useCountries } from '@/hooks/logistics/queries';
+import { useAgencies, useCountries } from '@/hooks/logistics/queries';
 import { toE164 } from '@/lib/logistics/countries';
 import { apiError } from '@/lib/logistics/format';
 import type { DispatchCourier, GeocodedAddress } from '@/types/logistics';
@@ -18,11 +18,17 @@ type LatLng = [number, number];
 export interface ParcelDraft {
   address: GeocodedAddress | null;
   at: LatLng | null;
+  /** Departure agency; the first agency until another is picked. */
+  originId?: string;
 }
 
+/** The departure chosen in the draft, or the default one (first agency). */
+export const draftOriginId = (draft: ParcelDraft, agencies: { id: string }[] | undefined) =>
+  draft.originId ?? agencies?.[0]?.id ?? '';
+
 /**
- * Quick parcel creation for the dispatch board: name, phone and an address
- * picked from suggestions (or by clicking the map). The red pin can be dragged
+ * Quick parcel creation for the dispatch board: departure agency, name, phone
+ * and the arrival address picked from suggestions (or by clicking the map). The red pin can be dragged
  * to the exact door. Optionally given to a courier straight away.
  */
 export function NewParcelForm({
@@ -44,6 +50,8 @@ export function NewParcelForm({
 }) {
   const t = useTranslations('app.dispatch');
   const { find } = useCountries();
+  const agencies = useAgencies();
+  const originId = draftOriginId(draft, agencies.data);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -86,12 +94,12 @@ export function NewParcelForm({
     lastPicked.current = a.label;
     setQuery(a.label);
     setOpen(false);
-    onDraft({ address: a, at: [a.latitude, a.longitude] }, true);
+    onDraft({ ...draft, address: a, at: [a.latitude, a.longitude] }, true);
   };
 
   const country = draft.address?.countryCode ?? defaultCountry;
   const e164 = phone ? toE164(phone, find(country)) : null;
-  const ready = name.trim().length >= 2 && draft.at && draft.address;
+  const ready = !!originId && name.trim().length >= 2 && draft.at && draft.address;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,6 +113,7 @@ export function NewParcelForm({
     try {
       const a = draft.address;
       const s = await logisticsApi.createShipment({
+        originAgencyId: originId,
         recipient: {
           name: name.trim(),
           phone: e164 ?? undefined,
@@ -139,6 +148,28 @@ export function NewParcelForm({
           <X className="h-4 w-4" />
         </button>
       </div>
+      <label className="block text-sm">
+        <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Warehouse className="h-3.5 w-3.5" /> {t('departure')}
+        </span>
+        <select
+          value={originId}
+          onChange={e => onDraft({ ...draft, originId: e.target.value })}
+          className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+          aria-label={t('departure')}
+          required
+        >
+          {agencies.data?.length === 0 && <option value="">{t('noAgency')}</option>}
+          {agencies.data?.map(a => (
+            <option key={a.id} value={a.id}>
+              {a.code} — {a.name} · {a.city}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="flex items-center gap-1.5 pt-1 text-xs font-medium text-muted-foreground">
+        <MapPin className="h-3.5 w-3.5" /> {t('arrival')}
+      </p>
       <IconInput
         icon={User}
         value={name}
@@ -164,7 +195,7 @@ export function NewParcelForm({
           value={query}
           onChange={e => {
             setQuery(e.target.value);
-            if (draft.address) onDraft({ address: null, at: draft.at });
+            if (draft.address) onDraft({ ...draft, address: null });
           }}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}

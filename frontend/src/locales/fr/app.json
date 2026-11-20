@@ -1832,7 +1832,10 @@
     "farStop": "Très loin des autres arrêts (≈ {km} km)",
     "farWarning": "Un arrêt est très éloigné des autres : vérifiez l’adresse ou confiez-le à un autre livreur.",
     "demoStarted": "Démo lancée : le véhicule de {name} part vers le premier arrêt",
-    "givenOne": "« {parcel} » confié à {name}"
+    "givenOne": "« {parcel} » confié à {name}",
+    "departure": "Départ (agence)",
+    "arrival": "Arrivée",
+    "noAgency": "Aucune agence : créez-en une dans Agences"
   },
   "route": {
     "departure": "Départ",

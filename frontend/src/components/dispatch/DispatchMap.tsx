@@ -73,6 +73,14 @@ function parcelIcon(selected: boolean) {
   });
 }
 
+/** Departure agency of the parcel being created. */
+const DEPARTURE_ICON = L.divIcon({
+  className: '',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  html: `<div style="width:28px;height:28px;border-radius:9999px;background:#2f8a57;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8"/></svg></div>`,
+});
+
 const DRAFT_ICON = L.divIcon({
   className: '',
   iconSize: [30, 40],
@@ -167,6 +175,7 @@ export default function DispatchMap({
   parcels,
   tours,
   draft,
+  departure,
   flyTo,
   fitRequest,
   placing,
@@ -183,6 +192,8 @@ export default function DispatchMap({
   parcels: MapParcel[];
   tours: MapTour[];
   draft: LatLng | null;
+  /** Departure of the parcel being created, with the line to its arrival pin. */
+  departure?: { at: LatLng; label: string } | null;
   flyTo: LatLng | null;
   fitRequest: { points: LatLng[]; nonce: number } | null;
   placing: boolean;
@@ -265,6 +276,19 @@ export default function DispatchMap({
             interactive={!placing}
           />
         ) : null
+      )}
+      {departure && draft && (
+        <Polyline
+          positions={[departure.at, draft]}
+          pathOptions={{ color: '#2f8a57', weight: 3, opacity: 0.8, dashArray: '8 8' }}
+        />
+      )}
+      {departure && (
+        <Marker position={departure.at} icon={DEPARTURE_ICON} zIndexOffset={1900}>
+          <Tooltip direction="top" offset={[0, -14]} permanent>
+            {departure.label}
+          </Tooltip>
+        </Marker>
       )}
       {draft && (
         <Marker

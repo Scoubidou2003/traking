@@ -1832,7 +1832,10 @@
     "farStop": "Very far from the other stops (≈ {km} km)",
     "farWarning": "A stop is very far from the others: check the address or give it to another courier.",
     "demoStarted": "Demo started: {name}’s vehicle is heading to the first stop",
-    "givenOne": "“{parcel}” given to {name}"
+    "givenOne": "“{parcel}” given to {name}",
+    "departure": "Departure (agency)",
+    "arrival": "Arrival",
+    "noAgency": "No agency: create one in Agencies"
   },
   "route": {
     "departure": "Departure",
