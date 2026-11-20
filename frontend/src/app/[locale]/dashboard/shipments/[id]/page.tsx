@@ -15,6 +15,8 @@ import { useAuthStore } from '@/stores/auth.store';
 import { can, Perm } from '@/lib/logistics/access';
 import { formatDate, formatDateTime } from '@/lib/logistics/format';
 import { formatMoney } from '@/components/marketing/booking/useBookingDraft';
+import { addressLines, ShipmentRoute, type RoutePoint } from '@/components/shipments/ShipmentRoute';
+import type { AgencyPlace, ShipmentDetail } from '@/types/logistics';
 
 type ActionKind = 'transition' | 'assign' | 'unassign' | 'cancel' | 'correct' | 'edit';
 const TERMINAL = ['DELIVERED', 'RETURNED_TO_SENDER', 'CANCELLED'];
@@ -109,6 +111,15 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
           )}
         </div>
       </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">{t('journey')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <JourneyCard shipment={s} notLocated={t('notLocated')} hidden={t('recipientHidden')} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
@@ -306,5 +317,45 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right">{value}</span>
     </div>
+  );
+}
+
+/** Departure agency → arrival (collection point, or the recipient's address). */
+function JourneyCard({
+  shipment: s,
+  notLocated,
+  hidden,
+}: {
+  shipment: ShipmentDetail;
+  notLocated: string;
+  hidden: string;
+}) {
+  const tp = useTranslations('app.newShipment.point');
+  const agency = (a: AgencyPlace, kind: string): RoutePoint => ({
+    kind,
+    title: `${a.name} (${a.code})`,
+    lines: addressLines(a),
+    latitude: a.latitude,
+    longitude: a.longitude,
+  });
+  const r = s.recipient;
+  const arrival: RoutePoint | null =
+    s.serviceLevel === 'RELAY' && s.destinationAgency
+      ? agency(s.destinationAgency, tp('relay'))
+      : {
+          kind: tp('home'),
+          title: r.name,
+          // Staff without access to recipients only see the town.
+          lines: r.addressLine1 !== undefined ? addressLines(r) : [`${r.city} · ${r.countryCode}`, hidden],
+          latitude: r.latitude,
+          longitude: r.longitude,
+        };
+  return (
+    <ShipmentRoute
+      departure={s.originAgency ? agency(s.originAgency, tp('agency')) : null}
+      arrival={arrival}
+      // A hidden address has no position to show: nothing is "missing".
+      notLocatedHint={r.addressLine1 !== undefined ? notLocated : undefined}
+    />
   );
 }

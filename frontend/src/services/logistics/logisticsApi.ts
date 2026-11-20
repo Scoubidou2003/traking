@@ -84,6 +84,7 @@ export interface CreateShipmentInput {
   recipient?: RecipientInput;
   originAgencyId?: string;
   destinationAgencyId?: string;
+  serviceLevel?: ServiceLevel;
   description?: string;
   weightGrams?: number;
   lengthCm?: number;

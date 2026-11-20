@@ -238,7 +238,12 @@
     "bannerReturned": "This parcel is being returned to the sender.",
     "bannerOutForDelivery": "Your parcel is out for delivery today.",
     "history": "History",
-    "privacyNote": "To protect the recipient’s privacy, this page shows no full address, contact details or courier position."
+    "privacyNote": "To protect the recipient’s privacy, this page shows no full address, contact details or courier position.",
+    "journeyTitle": "Parcel journey",
+    "homeDelivery": "Home delivery",
+    "relayCollect": "Collection point",
+    "agency": "Agency",
+    "inTown": "Your address in {city}"
   },
   "legal": {
     "privacyTitle": "Privacy policy",
@@ -399,7 +404,7 @@
     "postalCode": "Postal code",
     "postalCodeOptional": "Postal code (optional)",
     "recipientInstructions": "Access notes (door code, floor…)",
-    "routingSection": "Routing",
+    "routingSection": "Shipper and references",
     "customer": "Shipper",
     "noCustomer": "— None —",
     "originAgency": "Origin agency",
@@ -417,7 +422,33 @@
     "cancel": "Cancel",
     "create": "Create shipment",
     "creating": "Creating…",
-    "created": "Shipment {number} created"
+    "created": "Shipment {number} created",
+    "journeySection": "Departure and arrival",
+    "journeyHint": "Set at creation: the company and the recipient see the same journey.",
+    "noAgency": "Create an agency first (Settings › Agencies): it is the departure point.",
+    "departure": "Departure point",
+    "arrivalMode": "Arrival point",
+    "arrivalHome": "Home delivery",
+    "arrivalRelay": "Collection point",
+    "relayPoint": "Collection point where the recipient picks the parcel up",
+    "addressSearch": "Search the delivery address",
+    "addressSearchPlaceholder": "E.g. 12 Lilac Street, Lyon",
+    "addressSearchHint": "Pick a suggestion to put the address on the map, or type it below.",
+    "addressOptional": "Recipient address (optional)",
+    "addressRelayHint": "Leave empty: the collection point's address is used.",
+    "deliveryAgency": "Delivery agency (optional)",
+    "deliveryAgencyHint": "The agency the courier leaves from, if not the departure one.",
+    "pickDeparture": "Choose the departure agency.",
+    "pickRelay": "Choose the collection point.",
+    "pickAddress": "Enter the delivery address.",
+    "notLocated": "A point without a position is placed on the map automatically after creation (or from the dispatch board).",
+    "visibleToAll": "This journey is shown on the parcel's page and on the recipient's tracking page (for a home delivery the public only sees the town).",
+    "point": {
+      "agency": "Agency",
+      "relay": "Collection point",
+      "home": "Home",
+      "recipient": "Recipient"
+    }
   },
   "shipmentDetail": {
     "back": "All shipments",
@@ -490,7 +521,10 @@
     "saved": "Changes saved",
     "onlineBooking": "Online booking",
     "quotedPrice": "Quoted price",
-    "pickupAt": "Pickup"
+    "pickupAt": "Pickup",
+    "journey": "Departure and arrival",
+    "notLocated": "A point has no position yet: it will be placed automatically (or from the dispatch board).",
+    "recipientHidden": "Address visible to authorised staff only"
   },
   "label": {
     "back": "Back to shipment",
@@ -1700,7 +1734,8 @@
     "atDoor": "The courier has arrived at your address.",
     "near": "The courier is very close and will be there in a moment.",
     "destinationArea": "Delivery area (approximate)",
-    "here": "At your address"
+    "here": "At your address",
+    "relayPoint": "Collection point · {name}"
   },
   "simulator": {
     "title": "Driving {name}",
@@ -1798,5 +1833,10 @@
     "farWarning": "A stop is very far from the others: check the address or give it to another courier.",
     "demoStarted": "Demo started: {name}’s vehicle is heading to the first stop",
     "givenOne": "“{parcel}” given to {name}"
+  },
+  "route": {
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "notSet": "Not set"
   }
 }

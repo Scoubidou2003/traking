@@ -149,6 +149,26 @@ describe('Logistics (e2e)', () => {
       expect(hold.body.errorCode).toBe('REASON_REQUIRED');
     });
 
+    it('requires the collection point of a RELAY parcel', async () => {
+      const res = await http
+        .post('/api/v1/shipments')
+        .set(auth(orgA.dispatcher))
+        .send({
+          serviceLevel: 'RELAY',
+          recipient: { name: 'Claire Martin', addressLine1: 'x 1', city: 'Lyon', countryCode: 'FR' },
+        })
+        .expect(422);
+      expect(res.body.message).toBe('Choose the collection point');
+      await http
+        .post('/api/v1/shipments')
+        .set(auth(orgA.dispatcher))
+        .send({
+          serviceLevel: 'OVERNIGHT',
+          recipient: { name: 'Claire Martin', addressLine1: 'x 1', city: 'Lyon', countryCode: 'FR' },
+        })
+        .expect(400);
+    });
+
     it('makes a cancelled shipment terminal', async () => {
       const s = await createShipment(orgA);
       await http
@@ -534,7 +554,51 @@ describe('Logistics (e2e)', () => {
       ]) {
         expect(raw).not.toContain(secret);
       }
-      expect(res.body.destination).toEqual({ city: 'Lyon', countryCode: 'FR' });
+      expect(res.body.destination).toEqual({ kind: 'HOME', city: 'Lyon', countryCode: 'FR' });
+    });
+
+    it('shows the departure agency and the collection point chosen at creation', async () => {
+      const relay = await ctx.prisma.agency.create({
+        data: {
+          tenantId: orgA.tenantId,
+          name: 'Relais Gare',
+          code: 'RL-1',
+          addressLine1: '1 place de la Gare',
+          postalCode: '69007',
+          city: 'Lyon',
+          countryCode: 'FR',
+          latitude: 45.75,
+          longitude: 4.84,
+        },
+      });
+      const s = await createShipment(orgA, {
+        originAgencyId: orgA.agencyId,
+        destinationAgencyId: relay.id,
+        serviceLevel: 'RELAY',
+      });
+      const res = await http.get(`/api/v1/tracking/${s.trackingNumber}`).expect(200);
+      expect(res.body.origin).toMatchObject({ name: 'Hub', city: 'Lyon', countryCode: 'FR' });
+      expect(res.body.destination).toMatchObject({
+        kind: 'RELAY',
+        name: 'Relais Gare',
+        addressLine1: '1 place de la Gare',
+        latitude: 45.75,
+        longitude: 4.84,
+      });
+      // The recipient's own address stays private.
+      expect(JSON.stringify(res.body)).not.toContain('rue des Lilas');
+
+      const detail = await http
+        .get(`/api/v1/shipments/${s.id}`)
+        .set(auth(orgA.dispatcher))
+        .expect(200);
+      expect(detail.body.serviceLevel).toBe('RELAY');
+      expect(detail.body.destinationAgency).toMatchObject({
+        id: relay.id,
+        addressLine1: '1 place de la Gare',
+        latitude: 45.75,
+      });
+      expect(detail.body.originAgency).toMatchObject({ id: orgA.agencyId, city: 'Lyon' });
     });
 
     it('answers 404 for malformed and unknown numbers alike', async () => {

@@ -2140,11 +2140,22 @@
      },
      "originAgencyId": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "description": "Agency the parcel leaves from (the departure point shown to the company and the recipient)."
      },
      "destinationAgencyId": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "description": "Arrival agency: the collection point for RELAY parcels, otherwise the agency the courier leaves from."
+     },
+     "serviceLevel": {
+      "type": "string",
+      "enum": [
+       "STANDARD",
+       "EXPRESS",
+       "RELAY"
+      ],
+      "description": "RELAY: the recipient collects the parcel at destinationAgencyId (required). Default STANDARD: delivered to the address."
      },
      "description": {
       "type": "string"

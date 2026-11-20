@@ -535,10 +535,20 @@ export class PublicServicesService {
       shipment.recipient.latitude != null && shipment.recipient.longitude != null
         ? { latitude: shipment.recipient.latitude, longitude: shipment.recipient.longitude }
         : null;
+    // A collection-point parcel arrives at a public counter: shown exactly, to
+    // everyone, with its name (the recipient has to find it).
+    const relay = shipment.serviceLevel === 'RELAY' ? shipment.destinationAgency : null;
     // Unverified viewers get an area (a circle around the blurred point that
     // contains the address), never a pin that would look like the door.
-    const destination =
-      exact && !verified
+    const destination = relay
+      ? relay.latitude != null && relay.longitude != null
+        ? {
+            latitude: relay.latitude,
+            longitude: relay.longitude,
+            relay: { name: relay.name, city: relay.city },
+          }
+        : null
+      : exact && !verified
         ? { ...blur(exact), approximate: true, radiusM: BLUR_AREA_RADIUS_M }
         : exact;
     const place = (
@@ -613,7 +623,9 @@ export class PublicServicesService {
 
     const { motion, stoppedForSeconds, ageSeconds } = motionOf(fixes, Date.now());
     // Same rule as the company's dispatch board (arrivalAt): both screens agree.
-    const here = exact ? arrivalAt(fixes, exact, stopsBefore === 0) : null;
+    // A collection-point parcel is heading for the counter, not the home.
+    const target = relay ? destination : exact;
+    const here = target ? arrivalAt(fixes, target, stopsBefore === 0) : null;
 
     return {
       ...base,
@@ -652,9 +664,10 @@ export class PublicServicesService {
         status: true,
         deliveryInstructions: true,
         currentTourId: true,
+        serviceLevel: true,
         tenant: { select: { isActive: true, settings: true } },
         originAgency: { select: { city: true, latitude: true, longitude: true } },
-        destinationAgency: { select: { city: true, latitude: true, longitude: true } },
+        destinationAgency: { select: { name: true, city: true, latitude: true, longitude: true } },
         recipient: {
           select: {
             name: true,

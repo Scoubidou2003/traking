@@ -134,7 +134,11 @@ function LiveMap({ data: d }: { data: Extract<LiveData, { available: true }> }) 
             id: 'dest',
             latitude: d.destination.latitude,
             longitude: d.destination.longitude,
-            label: d.destination.approximate ? t('destinationArea') : t('destination'),
+            label: d.destination.relay
+              ? t('relayPoint', { name: d.destination.relay.name })
+              : d.destination.approximate
+                ? t('destinationArea')
+                : t('destination'),
             tone: 'stop' as const,
             // Not verified: an area that contains the address, never a pin that
             // would look like the door (and put the vehicle "elsewhere").
@@ -234,7 +238,9 @@ function JourneyMap({ data: d }: { data: Extract<LiveData, { available: false }>
       tone: 'done',
     });
   }
-  if (hub && hub !== here && hub.latitude !== origin?.latitude) {
+  // For a collection point the arrival agency is the destination itself.
+  const hubIsArrival = !!d.destination?.relay;
+  if (hub && hub !== here && !hubIsArrival && hub.latitude !== origin?.latitude) {
     markers.push({
       id: 'hub',
       latitude: hub.latitude,
@@ -248,11 +254,25 @@ function JourneyMap({ data: d }: { data: Extract<LiveData, { available: false }>
       id: 'dest',
       latitude: d.destination.latitude,
       longitude: d.destination.longitude,
-      label: d.destination.approximate ? t('destinationArea') : t('destination'),
+      label: d.destination.relay
+        ? t('relayPoint', { name: d.destination.relay.name })
+        : d.destination.approximate
+          ? t('destinationArea')
+          : t('destination'),
       tone: 'stop',
       areaRadiusM: d.destination.approximate ? d.destination.radiusM : undefined,
     });
   }
+  // The planned journey, departure → arrival. For an unverified viewer the end
+  // is the blurred area's centre, which is not the door; at country scale the
+  // line is what makes the arrival visible.
+  const path: [number, number][] | undefined =
+    origin && d.destination
+      ? [
+          [origin.latitude, origin.longitude],
+          [d.destination.latitude, d.destination.longitude],
+        ]
+      : undefined;
   if (here) {
     markers.push({
       id: 'here',
@@ -274,7 +294,9 @@ function JourneyMap({ data: d }: { data: Extract<LiveData, { available: false }>
           </p>
         </div>
       </div>
-      {markers.length > 0 && <MapView markers={markers} className="mx-5 mb-5 h-72 sm:h-80" />}
+      {markers.length > 0 && (
+        <MapView markers={markers} path={path} className="mx-5 mb-5 h-72 sm:h-80" />
+      )}
     </section>
   );
 }

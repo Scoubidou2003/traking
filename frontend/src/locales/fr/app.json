@@ -238,7 +238,12 @@
     "bannerReturned": "Ce colis est retourné à l’expéditeur.",
     "bannerOutForDelivery": "Votre colis est en cours de livraison aujourd’hui.",
     "history": "Historique",
-    "privacyNote": "Pour protéger la vie privée du destinataire, cette page n’affiche ni adresse complète, ni coordonnées, ni position du livreur."
+    "privacyNote": "Pour protéger la vie privée du destinataire, cette page n’affiche ni adresse complète, ni coordonnées, ni position du livreur.",
+    "journeyTitle": "Trajet du colis",
+    "homeDelivery": "Livraison à domicile",
+    "relayCollect": "Retrait en point relais",
+    "agency": "Agence",
+    "inTown": "Votre adresse à {city}"
   },
   "legal": {
     "privacyTitle": "Politique de confidentialité",
@@ -399,7 +404,7 @@
     "postalCode": "Code postal",
     "postalCodeOptional": "Code postal (facultatif)",
     "recipientInstructions": "Indications d’accès (digicode, étage…)",
-    "routingSection": "Acheminement",
+    "routingSection": "Expéditeur et références",
     "customer": "Expéditeur",
     "noCustomer": "— Aucun —",
     "originAgency": "Agence de départ",
@@ -417,7 +422,33 @@
     "cancel": "Annuler",
     "create": "Créer le colis",
     "creating": "Création…",
-    "created": "Colis {number} créé"
+    "created": "Colis {number} créé",
+    "journeySection": "Départ et arrivée",
+    "journeyHint": "Fixés dès la création : l’entreprise et le destinataire voient le même trajet.",
+    "noAgency": "Créez d’abord une agence (Paramètres › Agences) : elle sert de point de départ.",
+    "departure": "Point de départ",
+    "arrivalMode": "Point d’arrivée",
+    "arrivalHome": "À domicile",
+    "arrivalRelay": "Point relais",
+    "relayPoint": "Point relais où le destinataire retire le colis",
+    "addressSearch": "Rechercher l’adresse de livraison",
+    "addressSearchPlaceholder": "Ex. 12 rue des Lilas, Lyon",
+    "addressSearchHint": "Choisissez une suggestion pour placer l’adresse sur la carte, ou saisissez-la ci-dessous.",
+    "addressOptional": "Adresse du destinataire (facultatif)",
+    "addressRelayHint": "Laissez vide : l’adresse du point relais sera utilisée.",
+    "deliveryAgency": "Agence de livraison (facultatif)",
+    "deliveryAgencyHint": "L’agence d’où partira le livreur, si elle diffère du départ.",
+    "pickDeparture": "Choisissez l’agence de départ.",
+    "pickRelay": "Choisissez le point relais.",
+    "pickAddress": "Renseignez l’adresse de livraison.",
+    "notLocated": "Un point sans position sera placé automatiquement sur la carte après la création (ou depuis le tableau de dispatch).",
+    "visibleToAll": "Ce trajet est affiché sur la fiche du colis et sur la page de suivi du destinataire (pour une livraison à domicile, le public ne voit que la ville).",
+    "point": {
+      "agency": "Agence",
+      "relay": "Point relais",
+      "home": "Domicile",
+      "recipient": "Destinataire"
+    }
   },
   "shipmentDetail": {
     "back": "Tous les colis",
@@ -490,7 +521,10 @@
     "saved": "Modifications enregistrées",
     "onlineBooking": "Réservation en ligne",
     "quotedPrice": "Prix annoncé",
-    "pickupAt": "Enlèvement"
+    "pickupAt": "Enlèvement",
+    "journey": "Départ et arrivée",
+    "notLocated": "Un point n’a pas encore de position : il sera placé automatiquement (ou depuis le tableau de dispatch).",
+    "recipientHidden": "Adresse réservée aux personnes autorisées"
   },
   "label": {
     "back": "Retour au colis",
@@ -1700,7 +1734,8 @@
     "atDoor": "Le livreur est arrivé à votre adresse.",
     "near": "Le livreur est tout proche : il arrive dans quelques instants.",
     "destinationArea": "Zone de livraison (approximative)",
-    "here": "Sur place, à votre adresse"
+    "here": "Sur place, à votre adresse",
+    "relayPoint": "Point relais · {name}"
   },
   "simulator": {
     "title": "Pilotage de {name}",
@@ -1798,5 +1833,10 @@
     "farWarning": "Un arrêt est très éloigné des autres : vérifiez l’adresse ou confiez-le à un autre livreur.",
     "demoStarted": "Démo lancée : le véhicule de {name} part vers le premier arrêt",
     "givenOne": "« {parcel} » confié à {name}"
+  },
+  "route": {
+    "departure": "Départ",
+    "arrival": "Arrivée",
+    "notSet": "Non renseigné"
   }
 }

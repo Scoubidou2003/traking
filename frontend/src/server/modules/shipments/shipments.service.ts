@@ -62,6 +62,21 @@ const listInclude = {
   destinationAgency: { select: { id: true, code: true, name: true } },
 } satisfies Prisma.ShipmentInclude;
 
+/** Departure / arrival places on the parcel's page: where they are, for the map. */
+const placeSelect = {
+  select: {
+    id: true,
+    code: true,
+    name: true,
+    addressLine1: true,
+    postalCode: true,
+    city: true,
+    countryCode: true,
+    latitude: true,
+    longitude: true,
+  },
+} satisfies Prisma.AgencyDefaultArgs;
+
 @Injectable()
 export class ShipmentsService {
   constructor(
@@ -110,6 +125,13 @@ export class ShipmentsService {
       ? await this.activeAgency(dto.originAgencyId, tenantId)
       : null;
     if (dto.destinationAgencyId) await this.activeAgency(dto.destinationAgencyId, tenantId);
+    // A collection-point parcel arrives at an agency: it must be named up front.
+    const serviceLevel = booking?.serviceLevel ?? dto.serviceLevel;
+    if (serviceLevel === ServiceLevel.RELAY && !dto.destinationAgencyId) {
+      throw new UnprocessableEntityException(
+        t('logistics.booking.relayRequired', 'Choose the collection point')
+      );
+    }
 
     for (let attempt = 1; ; attempt++) {
       const trackingNumber = generateTrackingNumber(settings.trackingPrefix);
@@ -141,6 +163,7 @@ export class ShipmentsService {
                 ? new Date(dto.estimatedDeliveryAt)
                 : null,
               externalReference: dto.externalReference,
+              ...(dto.serviceLevel && { serviceLevel: dto.serviceLevel }),
               ...(booking && {
                 bookingSource: BookingSource.ONLINE,
                 serviceLevel: booking.serviceLevel,
@@ -210,6 +233,8 @@ export class ShipmentsService {
       where: { id, tenantId },
       include: {
         ...listInclude,
+        originAgency: placeSelect,
+        destinationAgency: placeSelect,
         recipient: true,
         customer: true,
         currentTour: { select: { id: true, code: true, status: true } },

@@ -19,7 +19,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ShipmentStatus } from '@prisma/client';
+import { ServiceLevel, ShipmentStatus } from '@prisma/client';
 import { PaginationDto } from '@/server/common/dto/pagination.dto';
 import { IsCountryCode } from '@/server/modules/countries/countries';
 
@@ -110,15 +110,32 @@ export class CreateShipmentDto {
   @Type(() => RecipientInputDto)
   recipient?: RecipientInputDto;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Agency the parcel leaves from (the departure point shown to the company and the recipient).',
+  })
   @IsOptional()
   @IsUUID()
   originAgencyId?: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Arrival agency: the collection point for RELAY parcels, otherwise the agency the courier leaves from.',
+  })
   @IsOptional()
   @IsUUID()
   destinationAgencyId?: string;
+
+  @ApiPropertyOptional({
+    enum: ServiceLevel,
+    description:
+      'RELAY: the recipient collects the parcel at destinationAgencyId (required). Default STANDARD: delivered to the address.',
+  })
+  @IsOptional()
+  @IsEnum(ServiceLevel)
+  serviceLevel?: ServiceLevel;
 
   @ApiPropertyOptional()
   @IsOptional()

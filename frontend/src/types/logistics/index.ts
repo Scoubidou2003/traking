@@ -182,7 +182,19 @@ export interface ProofSummary {
   hasPhoto: boolean;
 }
 
+/** An agency with what is needed to put it on a map. */
+export interface AgencyPlace extends AgencyRef {
+  addressLine1: string | null;
+  postalCode: string | null;
+  city: string;
+  countryCode: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 export interface ShipmentDetail extends ShipmentListItem {
+  originAgency: AgencyPlace | null;
+  destinationAgency: AgencyPlace | null;
   version: number;
   quotedPriceMinor: number | null;
   currency: string | null;
@@ -206,7 +218,13 @@ export interface ShipmentDetail extends ShipmentListItem {
   pickedUpAt: string | null;
   cancelledAt: string | null;
   cancelReason: string | null;
-  recipient: Partial<Recipient> & { name: string; city: string; countryCode: string };
+  recipient: Partial<Recipient> & {
+    name: string;
+    city: string;
+    countryCode: string;
+    latitude?: number | null;
+    longitude?: number | null;
+  };
   customer: Customer | null;
   currentTour: { id: string; code: string; status: TourStatus } | null;
   events: ShipmentEvent[];
@@ -409,13 +427,26 @@ export interface Performance {
   agencies: { agencyId: string; code: string; name: string; delivered: number; failed: number }[];
 }
 
+export interface PublicPlace {
+  name: string;
+  addressLine1: string | null;
+  postalCode: string | null;
+  city: string;
+  countryCode: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 export interface PublicTracking {
   trackingNumber: string;
   status: ShipmentStatus;
   carrier: string;
   timezone: string;
-  origin: { city: string; countryCode: string } | null;
-  destination: { city: string; countryCode: string };
+  origin: PublicPlace | null;
+  /** RELAY: the collection point's address; HOME: only the town (privacy). */
+  destination:
+    | ({ kind: 'RELAY' } & PublicPlace)
+    | { kind: 'HOME'; city: string; countryCode: string };
   createdAt: string;
   pickedUpAt: string | null;
   deliveredAt: string | null;
@@ -667,6 +698,8 @@ export interface LiveDestination {
   longitude: number;
   approximate?: boolean;
   radiusM?: number;
+  /** Set when the parcel is collected at a counter (exact, public). */
+  relay?: { name: string; city: string };
 }
 
 export type LiveDelivery =

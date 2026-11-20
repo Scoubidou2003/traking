@@ -91,13 +91,40 @@ export default function TrackingResultPage({
             <div className="grid gap-4 border-b p-5 sm:grid-cols-3">
               <div>
                 <p className="text-xs text-muted-foreground">{t('from')}</p>
-                <p className="font-medium">{data.origin?.city ?? '—'}</p>
+                {data.origin ? (
+                  <>
+                    <p className="font-medium">{data.origin.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('agency')} · {data.origin.city} ({data.origin.countryCode})
+                    </p>
+                  </>
+                ) : (
+                  <p className="font-medium">—</p>
+                )}
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">{t('to')}</p>
-                <p className="font-medium">
-                  {data.destination.city} ({data.destination.countryCode})
-                </p>
+                {data.destination.kind === 'RELAY' ? (
+                  <>
+                    <p className="font-medium">{data.destination.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('relayCollect')}
+                      {data.destination.addressLine1 && ` · ${data.destination.addressLine1}`}
+                      {' · '}
+                      {[data.destination.postalCode, data.destination.city]
+                        .filter(Boolean)
+                        .join(' ')}{' '}
+                      ({data.destination.countryCode})
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-medium">
+                      {data.destination.city} ({data.destination.countryCode})
+                    </p>
+                    <p className="text-sm text-muted-foreground">{t('homeDelivery')}</p>
+                  </>
+                )}
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">
