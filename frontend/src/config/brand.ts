@@ -14,9 +14,25 @@ export const brand = {
     fr: 'La livraison, en toute traçabilité.',
     en: 'Delivery, fully traceable.',
   },
-  supportEmail: 'support@hexatrace.example',
-  legalEntity: 'HexaTrace (raison sociale à définir)',
+  supportEmail: 'support@hexatraces.com',
+  legalEntity: 'HexaTrace SAS',
+  /**
+   * Legal notice (publisher, host). An empty field is left out of the legal
+   * pages; fill in the address, registration number (RCS / SIREN) and the
+   * publication director's name as soon as they are known.
+   */
+  legal: {
+    address: '',
+    registration: '',
+    /** Empty: the pages name the company's president, its legal representative. */
+    publicationDirector: '',
+    host: 'Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com',
+    dpoEmail: 'privacy@hexatraces.com',
+  },
 } as const;
+
+/** True while the company details above are still placeholders. */
+export const legalDetailsPending = brand.legalEntity.includes('à définir');
 
 export type BrandLocale = keyof typeof brand.tagline;
 

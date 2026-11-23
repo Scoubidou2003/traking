@@ -526,7 +526,7 @@ function Steps() {
     <ol className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
       {(['step1', 'step2', 'step3'] as const).map((k, i) => (
         <li key={k} className="flex items-center gap-1.5">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-white">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-brand-foreground">
             {i + 1}
           </span>
           {t(k)}

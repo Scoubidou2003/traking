@@ -81,10 +81,10 @@ function SendContent() {
     <PublicLayout>
       <section className="border-b bg-gradient-to-b from-card to-background">
         <div className="mx-auto max-w-5xl px-4 py-10">
-          <h1 className="ht-fade-up text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="ht-rise text-3xl font-semibold tracking-tight sm:text-4xl">
             {t('title')}
           </h1>
-          <p className="ht-fade-up mt-2 text-muted-foreground" style={{ animationDelay: '80ms' }}>
+          <p className="ht-rise mt-2 text-muted-foreground" style={{ animationDelay: '80ms' }}>
             {t('subtitle')}
           </p>
           <ol className="mt-8 grid grid-cols-3 gap-2 text-sm">
@@ -94,7 +94,7 @@ function SendContent() {
                   className={cn(
                     'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all duration-500',
                     step > i + 1
-                      ? 'border-brand bg-brand text-white'
+                      ? 'border-brand bg-brand text-brand-foreground'
                       : step === i + 1
                         ? 'border-brand text-brand'
                         : 'border-border text-muted-foreground'
@@ -367,7 +367,7 @@ function OfferCard({ offer, index, onPick }: { offer: Offer; index: number; onPi
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{t(`service.${offer.service}`)}</span>
             {index === 0 && (
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase text-brand-foreground">
                 {t('cheapest')}
               </span>
             )}

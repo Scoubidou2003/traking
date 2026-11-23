@@ -23,6 +23,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand-accent);
+  --color-brand-foreground: var(--brand-accent-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -54,7 +55,8 @@
   --popover-foreground: hsl(213 35% 12%);
   --primary: hsl(214 52% 18%);
   --primary-foreground: hsl(0 0% 100%);
-  --brand-accent: hsl(171 78% 36%);
+  --brand-accent: hsl(171 78% 27%); /* 5:1 on white: readable as text (WCAG AA) */
+  --brand-accent-foreground: hsl(0 0% 100%);
   --secondary: hsl(210 22% 94%);
   --secondary-foreground: hsl(213 35% 16%);
   --muted: hsl(210 22% 95%);
@@ -87,6 +89,8 @@
   --primary: hsl(210 30% 92%);
   --primary-foreground: hsl(214 52% 14%);
   --brand-accent: hsl(171 65% 46%);
+  /* Text on the light dark-mode accent: dark, for contrast. */
+  --brand-accent-foreground: hsl(214 60% 10%);
   --secondary: hsl(214 28% 16%);
   --secondary-foreground: hsl(210 25% 94%);
   --muted: hsl(214 28% 15%);
@@ -175,6 +179,16 @@
     transform: none;
   }
 }
+/* Headings and their subtitle: they slide in but stay visible from the first
+   frame, so the browser counts them as shown at once (Largest Contentful Paint). */
+@keyframes ht-rise {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes ht-float {
   0%,
   100% {
@@ -233,6 +247,9 @@
 .ht-fade-up {
   animation: ht-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+.ht-rise {
+  animation: ht-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 .ht-float {
   animation: ht-float 5s ease-in-out infinite;
 }
@@ -282,6 +299,7 @@
     transition: none;
   }
   .ht-fade-up,
+  .ht-rise,
   .ht-float,
   .ht-blob,
   .ht-marquee,

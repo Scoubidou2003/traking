@@ -52,10 +52,10 @@ function PointsContent() {
     <PublicLayout>
       <section className="border-b bg-gradient-to-b from-card to-background">
         <div className="mx-auto max-w-7xl px-4 py-10">
-          <h1 className="ht-fade-up text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="ht-rise text-3xl font-semibold tracking-tight sm:text-4xl">
             {t('title')}
           </h1>
-          <p className="ht-fade-up mt-2 text-muted-foreground" style={{ animationDelay: '80ms' }}>
+          <p className="ht-rise mt-2 text-muted-foreground" style={{ animationDelay: '80ms' }}>
             {t('subtitle')}
           </p>
           <form

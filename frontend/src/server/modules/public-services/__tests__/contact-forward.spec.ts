@@ -4,7 +4,7 @@ import { PublicServicesService } from '@/server/modules/public-services/public-s
 import { TemplateRenderer } from '@/server/modules/email/template-renderer';
 import { EmailOptions } from '@/server/modules/email/interfaces/email.interface';
 
-const flush = () => new Promise((resolve) => setImmediate(resolve));
+const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function build(inbox: string) {
   const sent: EmailOptions[] = [];
@@ -33,9 +33,9 @@ function build(inbox: string) {
     {} as never,
     config,
     email as never,
-    logger as never,
+    logger as never
   );
-  return { service, sent };
+  return { service, sent, prisma };
 }
 
 const MESSAGE = {
@@ -74,10 +74,32 @@ describe('contact form forwarding', () => {
     await flush();
     const html = new TemplateRenderer({ error: jest.fn() } as never).render(
       'contact-request',
-      sent[0].context!,
+      sent[0].context!
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).toContain('Awa &lt;b&gt;');
+  });
+});
+
+describe('contact form anti-spam', () => {
+  it.each([
+    ['the hidden field is filled', { website: 'http://spam.example' }],
+    ['the form was sent too fast', { fillMs: 400 }],
+  ])('saves and forwards nothing when %s, but answers as usual', async (_, trap) => {
+    const { service, sent, prisma } = build('team@hexatrace.test');
+    const res = await service.contact({ ...MESSAGE, ...trap });
+    await flush();
+    expect(res.reference).toMatch(/^[0-9A-F]{8}$/);
+    expect(prisma.contactRequest.create).not.toHaveBeenCalled();
+    expect(sent).toHaveLength(0);
+  });
+
+  it('accepts a message filled in at a human pace', async () => {
+    const { service, sent, prisma } = build('team@hexatrace.test');
+    await service.contact({ ...MESSAGE, website: '', fillMs: 9000 });
+    await flush();
+    expect(prisma.contactRequest.create).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveLength(1);
   });
 });

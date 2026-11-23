@@ -197,7 +197,7 @@ function RegisterContent() {
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           {t('businessHint')}{' '}
-          <Link href="/professionnels#contact" className="text-brand hover:underline">
+          <Link href="/professionnels#contact" className="font-medium text-brand underline underline-offset-2">
             {t('businessLink')}
           </Link>
         </p>

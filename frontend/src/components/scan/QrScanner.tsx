@@ -137,7 +137,7 @@ export function QrScanner({ onCode, busy }: { onCode: (code: string) => void; bu
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-white">
             <Camera className="h-10 w-10 opacity-80" />
             <p className="text-sm opacity-90">{t('cameraIntro')}</p>
-            <Button size="lg" onClick={start} className="bg-brand text-white hover:bg-brand/90">
+            <Button size="lg" onClick={start} className="bg-brand text-brand-foreground hover:bg-brand/90">
               {t('startCamera')}
             </Button>
           </div>

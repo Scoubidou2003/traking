@@ -1,17 +1,17 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
-import { NotFoundFallback } from '@/components/errors/NotFoundFallback';
+import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { PublicNotFound } from '@/components/errors/PublicNotFound';
 
-/**
- * Locale-level 404 handler.
- * not-found.tsx doesn't receive params, so we provide NextIntlClientProvider manually.
- */
-export default async function NotFound() {
-  const messages = await getMessages({ locale: 'en' });
+/** Its own title, never indexed, no canonical address. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await getLocale(), namespace: 'app.notFound' });
+  return {
+    title: t('title'),
+    robots: { index: false, follow: true },
+    alternates: { canonical: null },
+  };
+}
 
-  return (
-    <NextIntlClientProvider messages={messages} locale="en">
-      <NotFoundFallback />
-    </NextIntlClientProvider>
-  );
+export default function NotFound() {
+  return <PublicNotFound />;
 }

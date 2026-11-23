@@ -111,7 +111,7 @@ export function AuthCard({
                 style={{ animationDelay: `${300 + i * 250}ms` }}
               >
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-brand text-white' : 'border border-white/40 text-white/80'}`}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-brand text-brand-foreground' : 'border border-white/40 text-white/80'}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>

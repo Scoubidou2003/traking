@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
+import { seoFor } from '@/lib/seo';
 
-/** Tracking results concern individuals' parcels: never index them. */
-export const metadata: Metadata = {
-  title: 'Suivi de colis',
-  robots: { index: false, follow: false, nocache: true },
-};
+/**
+ * The search page is public; a tracking result concerns someone's parcel and
+ * is never indexed (see track/[trackingNumber]/layout.tsx).
+ */
+export const generateMetadata = seoFor('track');
 
 export default function TrackLayout({ children }: { children: React.ReactNode }) {
   return children;

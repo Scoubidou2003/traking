@@ -247,57 +247,116 @@
   },
   "legal": {
     "privacyTitle": "Politique de confidentialité",
-    "termsTitle": "Conditions d’utilisation",
-    "draftNotice": "Document de travail : ce texte décrit le fonctionnement du logiciel et doit être complété et validé juridiquement avant toute mise en production.",
+    "termsTitle": "Conditions générales d’utilisation",
+    "draftNotice": "Document en cours de finalisation : les informations sur la société (raison sociale, adresse, immatriculation) sont à compléter et le texte doit être validé par un juriste avant le lancement.",
     "contact": "Contact : {email}",
     "privacy": {
+      "controller": {
+        "title": "Qui est responsable de vos données ?",
+        "body": "{publisher} édite le site et la plateforme HexaTrace.\n\nPour les colis, chaque entreprise de livraison qui utilise HexaTrace est responsable des données de ses envois (expéditeurs, destinataires, livreurs) ; HexaTrace agit alors pour son compte, comme sous-traitant. Pour le site public (compte client, formulaire de contact, mesure d’audience), le responsable est {entity}."
+      },
       "data": {
-        "title": "Données traitées",
-        "body": "Identité et coordonnées des expéditeurs et destinataires, historique des colis, comptes des utilisateurs professionnels."
+        "title": "Quelles données ?",
+        "body": "Expéditeurs et destinataires : nom, adresse de livraison, téléphone, e-mail, consignes de livraison.\n\nColis : numéro de suivi, poids, dimensions, historique des étapes, preuves de livraison (signature, photo).\n\nComptes : nom, e-mail, mot de passe (stocké sous forme chiffrée, jamais lisible), rôle, journal des connexions.\n\nLivreurs : position GPS pendant les tournées.\n\nFormulaire de contact : nom, e-mail, téléphone et entreprise si vous les donnez, votre message."
+      },
+      "purposes": {
+        "title": "Pourquoi et sur quelle base ?",
+        "body": "Livrer vos colis et vous informer de leur avancement : exécution du contrat de transport.\n\nGérer les comptes et la sécurité de la plateforme (journal des actions, prévention de la fraude) : intérêt légitime.\n\nRépondre à vos messages et réclamations : intérêt légitime, ou mesures précontractuelles pour une demande de compte professionnel.\n\nMesurer l’audience du site : votre consentement, que vous pouvez retirer à tout moment.\n\nConserver certaines pièces (facturation, litiges) : obligation légale."
+      },
+      "recipients": {
+        "title": "Qui peut les voir ?",
+        "body": "Les personnes habilitées de l’entreprise de livraison qui transporte votre colis, et le livreur pour sa tournée. Chaque entreprise ne voit que ses propres envois.\n\nNos prestataires techniques, dans la limite de leur mission : hébergement ({host}), envoi des e-mails et des SMS, stockage des preuves de livraison.\n\nAucune donnée n’est vendue ni utilisée à des fins publicitaires."
+      },
+      "transfers": {
+        "title": "Transferts hors de l’Union européenne",
+        "body": "Certains prestataires (dont l’hébergeur) peuvent traiter des données hors de l’Union européenne. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE–États-Unis."
       },
       "tracking": {
         "title": "Suivi public",
-        "body": "La page de suivi n’affiche que le statut, les dates et la ville. Aucune adresse, téléphone ou e-mail n’y figure."
+        "body": "La page de suivi n’affiche que le statut, les dates, la ville et, pendant la livraison, une zone approximative. L’adresse exacte, le téléphone et l’e-mail du destinataire n’y figurent jamais, sauf pour le destinataire lui-même une fois qu’il a prouvé que le colis lui est destiné."
       },
       "gps": {
         "title": "Géolocalisation des livreurs",
-        "body": "La position est collectée uniquement pendant une tournée démarrée par le livreur, signalée en permanence à l’écran, et peut être interrompue."
+        "body": "La position est collectée uniquement pendant une tournée démarrée par le livreur. Elle est signalée en permanence à l’écran et peut être interrompue. Elle sert à organiser les livraisons et à informer le destinataire de l’heure d’arrivée, jamais à surveiller le livreur en dehors de son travail."
       },
       "proofs": {
         "title": "Preuves de livraison",
-        "body": "Signatures et photos sont stockées de façon privée et consultables uniquement par les personnes habilitées de l’entreprise ; chaque consultation est journalisée."
+        "body": "Signatures et photos sont stockées de façon privée. Seules les personnes habilitées de l’entreprise peuvent les consulter, et chaque consultation est journalisée."
+      },
+      "cookies": {
+        "title": "Cookies et stockage local",
+        "body": "Le site dépose uniquement les cookies nécessaires à son fonctionnement, qui ne demandent pas votre accord : la session de connexion (cookie sécurisé, inaccessible aux scripts) et la langue choisie. Votre thème (clair ou sombre) et votre choix sur les cookies sont gardés dans votre navigateur.\n\nAvec votre accord seulement, nous mesurons l’audience de façon anonyme (Vercel Web Analytics) : pages vues, pays, type d’appareil. Cet outil ne dépose aucun cookie et ne vous suit pas sur d’autres sites ; les numéros de suivi sont retirés des adresses mesurées.\n\nVous pouvez changer d’avis à tout moment avec le lien « Gérer les cookies » en bas de chaque page. Votre choix est redemandé au bout de 6 mois."
       },
       "retention": {
-        "title": "Durées de conservation",
-        "body": "Les positions GPS sont supprimées après une durée configurable par entreprise (30 jours par défaut). Les autres durées sont à définir par le responsable de traitement."
+        "title": "Combien de temps ?",
+        "body": "Positions GPS : supprimées après une durée fixée par chaque entreprise (30 jours par défaut).\n\nColis et preuves de livraison : le temps du transport puis des délais de réclamation et de prescription applicables, sauf durée plus courte fixée par l’entreprise.\n\nComptes : jusqu’à leur suppression, puis effacés ou anonymisés.\n\nMessages de contact : 3 ans après le dernier échange.\n\nJournaux de sécurité : 1 an."
+      },
+      "security": {
+        "title": "Sécurité",
+        "body": "Connexions chiffrées (HTTPS), mots de passe chiffrés, accès limité par rôle et par entreprise, journal des actions sensibles, données de chaque entreprise cloisonnées."
       },
       "rights": {
         "title": "Vos droits",
-        "body": "Vous pouvez demander l’accès, la rectification ou l’effacement de vos données auprès de l’entreprise de livraison concernée."
+        "body": "Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur portabilité, la limitation du traitement ou vous y opposer. Pour un colis, adressez-vous de préférence à l’entreprise de livraison concernée ; vous pouvez aussi nous écrire à {dpo}, nous transmettrons.\n\nSi vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr)."
       }
     },
     "terms": {
-      "service": {
-        "title": "Service",
-        "body": "HexaTrace fournit aux entreprises de livraison un logiciel de gestion des expéditions, des tournées et du suivi."
+      "publisher": {
+        "title": "Éditeur et hébergeur",
+        "body": "Site édité par {publisher}. Directeur de la publication : {director}. Contact : {email}.\n\nHébergement : {host}."
+      },
+      "object": {
+        "title": "Objet",
+        "body": "Les présentes conditions encadrent l’utilisation du site HexaTrace : suivi de colis, devis et réservation d’envois, gestion de la réception, recherche de points relais, espace client et plateforme destinée aux entreprises de livraison. Utiliser le site vaut acceptation de ces conditions."
+      },
+      "services": {
+        "title": "Services",
+        "body": "Le suivi, le devis et la recherche de points relais sont gratuits et accessibles sans compte.\n\nLe transport est réalisé par l’entreprise de livraison choisie, sous sa responsabilité et selon ses propres conditions de transport, qui vous sont présentées avant la réservation. HexaTrace fournit l’outil qui relie l’expéditeur, le transporteur et le destinataire."
       },
       "accounts": {
         "title": "Comptes",
-        "body": "Chaque entreprise gère les comptes de ses membres et reste responsable de leur usage."
+        "body": "Vous vous engagez à donner des informations exactes et à garder votre mot de passe confidentiel. Toute action faite depuis votre compte est réputée faite par vous ; signalez-nous sans délai tout usage non autorisé.\n\nPour les entreprises, chaque entreprise gère les comptes de ses membres et reste responsable de leur usage."
+      },
+      "prices": {
+        "title": "Prix et paiement",
+        "body": "Le prix affiché par le devis est indicatif tant que l’envoi n’est pas réservé ; il dépend du poids, des dimensions, du trajet et de l’offre choisie. Le paiement en ligne n’est pas encore disponible : le prix annoncé se règle auprès du transporteur, au dépôt ou à l’enlèvement."
+      },
+      "obligations": {
+        "title": "Vos engagements",
+        "body": "Vous vous engagez à ne pas envoyer d’objets interdits ou dangereux, à décrire correctement le contenu, le poids et la valeur de vos colis, et à ne pas utiliser le site de façon abusive (collecte automatisée, tentative d’intrusion, envoi de spam par les formulaires)."
+      },
+      "ip": {
+        "title": "Propriété intellectuelle",
+        "body": "La marque, le logo, les textes, le code et la présentation du site appartiennent à {entity} ou à ses partenaires. Toute reproduction sans autorisation est interdite."
       },
       "data": {
-        "title": "Données",
-        "body": "Chaque entreprise reste responsable des données qu’elle saisit ; elles ne sont pas partagées avec les autres entreprises."
+        "title": "Données personnelles",
+        "body": "Le traitement de vos données est décrit dans la politique de confidentialité. Chaque entreprise reste responsable des données qu’elle saisit ; elles ne sont jamais partagées avec les autres entreprises."
       },
       "availability": {
         "title": "Disponibilité",
-        "body": "Les engagements de disponibilité et de support sont définis dans le contrat de chaque entreprise."
+        "body": "Nous faisons notre possible pour que le site soit accessible en permanence, sans pouvoir le garantir : il peut être interrompu pour maintenance ou en cas d’incident. Pour les entreprises, les engagements de disponibilité et de support figurent dans leur contrat."
       },
       "liability": {
         "title": "Responsabilité",
-        "body": "Les clauses de responsabilité doivent être rédigées par un juriste avant le lancement."
+        "body": "Les informations de suivi sont fournies par les transporteurs ; HexaTrace ne peut être tenue responsable d’un retard, d’une perte ou d’une avarie survenus pendant le transport, qui relèvent du transporteur. Notre responsabilité ne peut être engagée qu’en cas de faute prouvée, dans les limites prévues par la loi."
+      },
+      "termination": {
+        "title": "Suspension et suppression",
+        "body": "Vous pouvez supprimer votre compte à tout moment. Nous pouvons suspendre un compte en cas de manquement à ces conditions, après vous avoir prévenu sauf urgence."
+      },
+      "changes": {
+        "title": "Modification des conditions",
+        "body": "Ces conditions peuvent évoluer. La version en vigueur est celle publiée sur cette page ; en cas de changement important, les titulaires d’un compte en sont informés."
+      },
+      "law": {
+        "title": "Droit applicable et litiges",
+        "body": "Ces conditions sont soumises au droit français. En cas de litige, contactez-nous d’abord à {email} pour trouver une solution amiable. Si vous êtes consommateur, vous pouvez recourir gratuitement à un médiateur de la consommation. À défaut, les tribunaux compétents sont ceux prévus par la loi."
       }
-    }
+    },
+    "updated": "Dernière mise à jour : {date}",
+    "onThisPage": "Sur cette page",
+    "directorDefault": "le président de {entity}"
   },
   "dashboard": {
     "title": "Vue d’ensemble",
@@ -1847,5 +1906,83 @@
     "departure": "Départ",
     "arrival": "Arrivée",
     "notSet": "Non renseigné"
+  },
+  "notFound": {
+    "code": "Erreur 404",
+    "titleStart": "Ce colis s’est",
+    "titleEnd": "perdu en route.",
+    "title": "Page introuvable",
+    "body": "La page que vous cherchez n’existe pas ou a été déplacée. Pas d’inquiétude : vos envois, eux, sont bien suivis.",
+    "trackPrompt": "Vous cherchiez un colis ? Entrez son numéro de suivi :",
+    "home": "Retour à l’accueil",
+    "back": "Retour",
+    "elsewhere": "Ou continuez par ici",
+    "linkSend": {
+      "title": "Envoyer un colis",
+      "body": "Prix immédiat et réservation"
+    },
+    "linkPoints": {
+      "title": "Points relais",
+      "body": "Trouver le point le plus proche"
+    },
+    "linkHelp": {
+      "title": "Aide",
+      "body": "Questions fréquentes et contact"
+    }
+  },
+  "seo": {
+    "home": {
+      "title": "HexaTrace · Suivi de colis, envoi et points relais",
+      "description": "Suivez un colis en temps réel, obtenez un prix immédiat pour vos envois et trouvez le point relais le plus proche. La livraison, en toute traçabilité."
+    },
+    "send": {
+      "title": "Envoyer un colis : prix immédiat et réservation",
+      "description": "Comparez les offres des transporteurs, réservez votre envoi à domicile ou en point relais et imprimez votre étiquette en quelques minutes."
+    },
+    "receive": {
+      "title": "Recevoir un colis : changer la date ou le lieu",
+      "description": "Vous attendez un colis ? Choisissez une autre date de livraison, faites-le garder en agence ou laissez des consignes au livreur."
+    },
+    "points": {
+      "title": "Points relais et agences près de chez vous",
+      "description": "Trouvez un point relais ou une agence pour déposer ou retirer vos colis : adresse, horaires et itinéraire."
+    },
+    "business": {
+      "title": "Logiciel de livraison pour les professionnels",
+      "description": "Transporteurs et e-commerçants : planifiez vos tournées, suivez vos livreurs en direct et prouvez chaque livraison (photo, signature) depuis un seul outil."
+    },
+    "help": {
+      "title": "Aide et questions fréquentes",
+      "description": "Numéro de suivi, absence à la livraison, calcul du prix, réclamation : trouvez une réponse ou contactez notre équipe."
+    },
+    "track": {
+      "title": "Suivre un colis",
+      "description": "Entrez votre numéro de suivi pour voir où se trouve votre colis et quand il arrivera."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Quelles données nous traitons, pourquoi, combien de temps nous les gardons et comment exercer vos droits."
+    },
+    "terms": {
+      "title": "Conditions générales d’utilisation",
+      "description": "Les règles d’utilisation du site et des services HexaTrace : comptes, envois, prix, responsabilités."
+    },
+    "login": {
+      "title": "Se connecter",
+      "description": "Accédez à votre espace HexaTrace pour suivre vos envois ou gérer vos livraisons."
+    },
+    "register": {
+      "title": "Créer un compte gratuit",
+      "description": "Créez votre compte en moins d’une minute : envoyez des colis au meilleur prix et suivez-les au même endroit."
+    },
+    "ogAlt": "HexaTrace · La livraison, en toute traçabilité"
+  },
+  "consent": {
+    "title": "Votre vie privée",
+    "body": "Nous utilisons uniquement les cookies nécessaires au fonctionnement du site (connexion, langue). Avec votre accord, nous mesurons aussi l’audience de façon anonyme, sans cookie publicitaire, pour améliorer le site.",
+    "more": "En savoir plus",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "manage": "Gérer les cookies"
   }
 }

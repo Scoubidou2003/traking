@@ -23,6 +23,7 @@ import { brand, brandTagline } from '@/config/brand';
 import { useAuthStore } from '@/stores/auth.store';
 import { homePathFor } from '@/lib/logistics/access';
 import { cn } from '@/lib/utils';
+import { openConsent } from '@/lib/consent';
 
 type Item = { href: string; key: string; icon: React.ComponentType<{ className?: string }> };
 type Group = { key: string; href: string; items?: Item[] };
@@ -53,6 +54,7 @@ const NAV: Group[] = [
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const t = useTranslations('app.site');
+  const tConsent = useTranslations('app.consent');
   const locale = useLocale();
   const pathname = usePathname();
   const { user } = useAuthStore();
@@ -250,8 +252,17 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="border-t">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-            <span>
-              © {new Date().getFullYear()} {brand.name}
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                © {new Date().getFullYear()} {brand.name}
+              </span>
+              <button
+                type="button"
+                onClick={openConsent}
+                className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {tConsent('manage')}
+              </button>
             </span>
             <span className="inline-flex items-center gap-2">
               <Globe className="h-3.5 w-3.5" /> {t('footerCountries')}

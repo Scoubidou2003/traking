@@ -44,11 +44,31 @@ function apiCors(request: NextRequest): NextResponse {
 }
 
 /**
+ * In production, a request that reached us over plain HTTP is sent to the
+ * HTTPS address (308 keeps the method and body). Vercel already does this at
+ * its edge; this covers any other host behind a proxy. HSTS then keeps the
+ * browser on HTTPS (src/lib/security-headers.ts).
+ */
+function httpsRedirect(request: NextRequest): NextResponse | null {
+  if (process.env.NODE_ENV !== 'production') return null;
+  if (request.headers.get('x-forwarded-proto') !== 'http') return null;
+  const host = request.headers.get('host') ?? '';
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return null;
+  const url = request.nextUrl.clone();
+  url.protocol = 'https:';
+  url.host = host;
+  url.port = '';
+  return NextResponse.redirect(url, 308);
+}
+
+/**
  * Pages: French is the default. URLs carry no locale prefix; the language
  * chosen with the switcher is remembered in the NEXT_LOCALE cookie (read here,
  * per request).
  */
 export default function proxy(request: NextRequest) {
+  const insecure = httpsRedirect(request);
+  if (insecure) return insecure;
   if (request.nextUrl.pathname.startsWith('/api/')) return apiCors(request);
 
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;

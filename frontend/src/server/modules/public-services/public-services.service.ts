@@ -1,7 +1,7 @@
 import { kv } from '@/server/core/kv';
 import { HttpStatus, Injectable } from '@/server/core/nest';
 import { ConfigService } from '@/server/config';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import {
   ContactKind,
   DeliveryRequestType,
@@ -92,6 +92,9 @@ function blur(p: { latitude: number; longitude: number }) {
     longitude: Number(snap(p.longitude).toFixed(4)),
   };
 }
+
+/** A person takes longer than this to fill the contact form. */
+const MIN_FILL_MS = 2500;
 
 @Injectable()
 export class PublicServicesService {
@@ -222,6 +225,16 @@ export class PublicServicesService {
   // --- Contact ---------------------------------------------------------------------
 
   async contact(dto: ContactDto) {
+    // Spam robots fill every field, including the one people cannot see, and
+    // send in a split second. They get the usual answer, so they learn nothing,
+    // but nothing is saved or forwarded.
+    if (dto.website?.trim() || (dto.fillMs != null && dto.fillMs < MIN_FILL_MS)) {
+      this.logger.warn(
+        `Contact message from ${maskEmail(dto.email)} dropped as spam (${dto.website?.trim() ? 'hidden field filled' : `sent after ${dto.fillMs} ms`})`,
+        'PublicServicesService'
+      );
+      return { reference: randomBytes(4).toString('hex').toUpperCase(), createdAt: new Date() };
+    }
     // A business account request must say who to call back and for which company:
     // the platform team uses both to check the request before opening the space.
     if (dto.kind === ContactKind.BUSINESS && (!dto.phone || !dto.company?.trim())) {

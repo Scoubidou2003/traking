@@ -2,13 +2,17 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import Script from 'next/script';
 import { PublicEnvScript } from 'next-runtime-env';
 import '../globals.css';
 import { ReactQueryProvider } from '@/providers/ReactQueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ErrorBoundaryProvider } from '@/providers/ErrorBoundaryProvider';
 import { Toaster } from '@/components/ui/toaster';
-import { brand, brandTagline } from '@/config/brand';
+import { CookieConsent } from '@/components/consent/CookieConsent';
+import { AudienceMeasurement } from '@/components/consent/AudienceMeasurement';
+import { brand } from '@/config/brand';
+import { pageMetadata, siteUrl } from '@/lib/seo';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -17,12 +21,18 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
+  // The home page's metadata, which the other pages override with their own.
+  const home = await pageMetadata('home', params);
   return {
-    title: { default: brand.name, template: `%s · ${brand.name}` },
-    description: brandTagline(locale),
+    ...home,
+    metadataBase: new URL(siteUrl()),
+    title: {
+      default: String((home.title as { absolute: string }).absolute),
+      template: `%s · ${brand.name}`,
+    },
     applicationName: brand.name,
     manifest: '/manifest.webmanifest',
+    formatDetection: { telephone: false },
   };
 }
 
@@ -62,7 +72,10 @@ export default async function RootLayout({
           values baked in at build time. Read via getPublicEnv(), not process.env.
         */}
         <PublicEnvScript disableNextScript />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* next/script so it also runs when a page (e.g. the 404) is rendered on the client. */}
+        <Script id="theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
       </head>
       <body className={inter.className}>
         <ReactQueryProvider>
@@ -71,6 +84,8 @@ export default async function RootLayout({
               <AuthProvider>
                 {children}
                 <Toaster />
+                <CookieConsent />
+                <AudienceMeasurement />
               </AuthProvider>
             </ErrorBoundaryProvider>
           </NextIntlClientProvider>

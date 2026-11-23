@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, FileQuestion, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,12 +19,14 @@ interface NotFoundFallbackProps {
   showBackButton?: boolean;
 }
 
+/** 404 inside the signed-in areas (no public header/footer there). */
 export function NotFoundFallback({
-  title = 'Page Not Found',
-  description = "The page you're looking for doesn't exist or has been moved.",
+  title,
+  description,
   showBackButton = true,
 }: NotFoundFallbackProps) {
   const router = useRouter();
+  const t = useTranslations('app.notFound');
 
   return (
     <div className="flex min-h-100 items-center justify-center p-4">
@@ -32,13 +35,13 @@ export function NotFoundFallback({
           <div className="mx-auto mb-4">
             <FileQuestion className="h-12 w-12 text-muted-foreground" />
           </div>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          <CardDescription className="text-base">{description}</CardDescription>
+          <CardTitle className="text-2xl">{title ?? t('title')}</CardTitle>
+          <CardDescription className="text-base">{description ?? t('body')}</CardDescription>
         </CardHeader>
 
         <CardContent>
           <div className="rounded-md bg-muted p-4 text-center">
-            <p className="text-sm text-muted-foreground">Error 404</p>
+            <p className="text-sm text-muted-foreground">{t('code')}</p>
           </div>
         </CardContent>
 
@@ -46,12 +49,12 @@ export function NotFoundFallback({
           {showBackButton && (
             <Button onClick={() => router.back()} variant="outline" className="w-full sm:w-auto">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Go back
+              {t('back')}
             </Button>
           )}
           <Button onClick={() => router.push('/')} className="w-full sm:w-auto">
             <Home className="mr-2 h-4 w-4" />
-            Go home
+            {t('home')}
           </Button>
         </CardFooter>
       </Card>

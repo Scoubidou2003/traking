@@ -1,11 +1,5 @@
-import { NotFoundFallback } from '@/components/errors/NotFoundFallback';
+import { PublicNotFound } from '@/components/errors/PublicNotFound';
 
 export default function AuthNotFound() {
-  return (
-    <NotFoundFallback
-      title="Page Not Found"
-      description="This authentication page doesn't exist."
-      showBackButton={false}
-    />
-  );
+  return <PublicNotFound />;
 }

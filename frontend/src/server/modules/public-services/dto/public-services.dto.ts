@@ -5,6 +5,7 @@ import {
   IsEmail,
   IsEnum,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -71,6 +72,24 @@ export class ContactDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) trackingNumber?: string;
   @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(160) subject: string;
   @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(4000) message: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Anti-spam: a field hidden from people. Leave empty; a filled value marks the message as spam.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  website?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Anti-spam: milliseconds between the form showing and being sent. Under 2.5 s, the message is treated as spam.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  fillMs?: number;
 }
 
 export class RecipientVerifyDto {

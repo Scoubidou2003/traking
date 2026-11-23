@@ -406,6 +406,10 @@ class LogisticsApi extends HttpClient {
     trackingNumber?: string;
     subject: string;
     message: string;
+    /** Anti-spam: hidden field, always empty for people. */
+    website?: string;
+    /** Anti-spam: time spent on the form. */
+    fillMs?: number;
   }) => this.post<{ reference: string }>('/public/contact', body);
   verifyRecipient = (trackingNumber: string, code: string) =>
     this.post<{ token: string; expiresInSeconds: number }>(

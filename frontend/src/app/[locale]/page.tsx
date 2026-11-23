@@ -26,6 +26,7 @@ import { PublicLayout } from '@/components/app/PublicLayout';
 import { TrackingSearch } from '@/components/app/TrackingSearch';
 import { HeroScene } from '@/components/marketing/HeroScene';
 import { CountUp, Reveal, SectionHeading } from '@/components/marketing/Motion';
+import { FaqItem } from '@/components/marketing/FaqItem';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CountrySelect } from '@/components/app/CountrySelect';
@@ -51,6 +52,8 @@ export default function HomePage() {
   const from = quote.from || visitor;
   const to = quote.to || visitor;
   const [city, setCity] = useState('');
+  /** Only one FAQ answer is open at a time. */
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
   const carriers = useQuery({
     queryKey: ['public', 'carriers'],
     queryFn: logisticsApi.carriers,
@@ -83,13 +86,13 @@ export default function HomePage() {
               {brandTagline(locale)}
             </p>
             <h1
-              className="ht-fade-up text-4xl font-semibold leading-tight tracking-tight sm:text-6xl"
+              className="ht-rise text-4xl font-semibold leading-tight tracking-tight sm:text-6xl"
               style={{ animationDelay: '80ms' }}
             >
               {t('heroTitle1')} <span className="ht-gradient-text">{t('heroTitle2')}</span>
             </h1>
             <p
-              className="ht-fade-up max-w-xl text-lg text-muted-foreground"
+              className="ht-rise max-w-xl text-lg text-muted-foreground"
               style={{ animationDelay: '160ms' }}
             >
               {t('heroSubtitle')}
@@ -252,18 +255,24 @@ export default function HomePage() {
       {/* ---------------- How it works ---------------- */}
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeading eyebrow={t('howEyebrow')} title={t('howTitle')} center />
-        <ol className="relative grid gap-8 md:grid-cols-4">
-          <div className="absolute left-0 right-0 top-6 hidden h-0.5 bg-gradient-to-r from-transparent via-border to-transparent md:block" />
-          {['simulate', 'book', 'handover', 'follow'].map((key, i) => (
-            <Reveal as="li" key={key} delay={i * 120} className="relative text-center">
-              <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border-4 border-background bg-primary text-lg font-semibold text-primary-foreground shadow">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 font-semibold">{t(`how.${key}.title`)}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`how.${key}.body`)}</p>
-            </Reveal>
-          ))}
-        </ol>
+        <div className="relative">
+          {/* Decorative line behind the numbers (a list may only hold list items). */}
+          <div
+            aria-hidden="true"
+            className="absolute left-0 right-0 top-6 hidden h-0.5 bg-gradient-to-r from-transparent via-border to-transparent md:block"
+          />
+          <ol className="relative grid gap-8 md:grid-cols-4">
+            {['simulate', 'book', 'handover', 'follow'].map((key, i) => (
+              <Reveal as="li" key={key} delay={i * 120} className="relative text-center">
+                <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border-4 border-background bg-primary text-lg font-semibold text-primary-foreground shadow">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 font-semibold">{t(`how.${key}.title`)}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t(`how.${key}.body`)}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
         <Reveal className="mt-10 text-center">
           <Button asChild size="lg">
             <Link href="/envoyer">
@@ -328,7 +337,7 @@ export default function HomePage() {
                 <p className="mt-3 max-w-xl opacity-85">{t('bizBody')}</p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
-                <Button asChild size="lg" className="bg-brand text-white hover:bg-brand/90">
+                <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/90">
                   <Link href="/professionnels">{t('bizCta')}</Link>
                 </Button>
                 <Button
@@ -356,15 +365,13 @@ export default function HomePage() {
           <div className="space-y-3">
             {['q1', 'q2', 'q3', 'q4'].map((q, i) => (
               <Reveal key={q} delay={i * 60}>
-                <details className="group rounded-xl border bg-background p-4 open:shadow-sm">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                    {t(`faq.${q}.q`)}
-                    <span className="text-xl text-brand transition-transform group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-sm text-muted-foreground">{t(`faq.${q}.a`)}</p>
-                </details>
+                <FaqItem
+                  question={t(`faq.${q}.q`)}
+                  answer={t(`faq.${q}.a`)}
+                  open={openFaq === q}
+                  onToggle={() => setOpenFaq(o => (o === q ? null : q))}
+                  className="bg-background"
+                />
               </Reveal>
             ))}
             <Link

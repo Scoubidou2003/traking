@@ -40,19 +40,19 @@ export default function BusinessPage() {
             {t('eyebrow')}
           </p>
           <h1
-            className="ht-fade-up mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl"
+            className="ht-rise mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl"
             style={{ animationDelay: '80ms' }}
           >
             {t('title')}
           </h1>
           <p
-            className="ht-fade-up mt-4 max-w-2xl text-lg opacity-85"
+            className="ht-rise mt-4 max-w-2xl text-lg opacity-85"
             style={{ animationDelay: '160ms' }}
           >
             {t('subtitle')}
           </p>
           <div className="ht-fade-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: '240ms' }}>
-            <Button asChild size="lg" className="bg-brand text-white hover:bg-brand/90">
+            <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/90">
               <a href="#contact">{t('cta')}</a>
             </Button>
             <Button

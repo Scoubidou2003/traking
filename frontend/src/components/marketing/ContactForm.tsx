@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,12 @@ export function ContactForm({ kind, id }: { kind: ContactKind; id?: string }) {
     message: '',
   });
   const [reference, setReference] = useState<string | null>(null);
+  // Anti-spam: robots fill the hidden field and send at once.
+  const [website, setWebsite] = useState('');
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set =
@@ -54,7 +60,7 @@ export function ContactForm({ kind, id }: { kind: ContactKind; id?: string }) {
   return (
     <form
       id={id}
-      className="grid gap-4 rounded-2xl border bg-card p-6 sm:grid-cols-2"
+      className="relative grid gap-4 rounded-2xl border bg-card p-6 sm:grid-cols-2"
       onSubmit={async e => {
         e.preventDefault();
         // A business request must leave a number the team can call back.
@@ -75,6 +81,8 @@ export function ContactForm({ kind, id }: { kind: ContactKind; id?: string }) {
             trackingNumber: f.trackingNumber.trim() || undefined,
             subject: f.subject.trim() || t(`defaultSubject.${kind}`),
             message: f.message.trim(),
+            website: website || undefined,
+            fillMs: Date.now() - shownAt.current,
           });
           setReference(res.reference);
         } catch (err) {
@@ -155,6 +163,19 @@ export function ContactForm({ kind, id }: { kind: ContactKind; id?: string }) {
           maxLength={4000}
         />
       </Field>
+      {/* Hidden from people (and from screen readers); robots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+        <label htmlFor={`${kind}-website`}>Website</label>
+        <input
+          id={`${kind}-website`}
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={e => setWebsite(e.target.value)}
+        />
+      </div>
       <div className="sm:col-span-2">
         <FormError message={error} />
       </div>

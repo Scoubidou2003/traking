@@ -2665,6 +2665,14 @@
      },
      "message": {
       "type": "string"
+     },
+     "website": {
+      "type": "string",
+      "description": "Anti-spam: a field hidden from people. Leave empty; a filled value marks the message as spam."
+     },
+     "fillMs": {
+      "type": "number",
+      "description": "Anti-spam: milliseconds between the form showing and being sent. Under 2.5 s, the message is treated as spam."
      }
     },
     "required": [

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from '@/components/app/PublicLayout';
 import { Reveal, SectionHeading } from '@/components/marketing/Motion';
+import { FaqItem } from '@/components/marketing/FaqItem';
 import { ContactForm } from '@/components/marketing/ContactForm';
 import { Input } from '@/components/ui/input';
 
@@ -26,16 +27,18 @@ const TOPICS = [
 export default function HelpPage() {
   const t = useTranslations('app.help');
   const [search, setSearch] = useState('');
+  /** Only one FAQ answer is open at a time. */
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
   const s = search.trim().toLowerCase();
 
   return (
     <PublicLayout>
       <section className="border-b bg-gradient-to-b from-card to-background">
         <div className="mx-auto max-w-4xl px-4 py-14 text-center">
-          <h1 className="ht-fade-up text-3xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="ht-rise text-3xl font-semibold tracking-tight sm:text-5xl">
             {t('title')}
           </h1>
-          <p className="ht-fade-up mt-3 text-muted-foreground" style={{ animationDelay: '80ms' }}>
+          <p className="ht-rise mt-3 text-muted-foreground" style={{ animationDelay: '80ms' }}>
             {t('subtitle')}
           </p>
           <div
@@ -71,15 +74,13 @@ export default function HelpPage() {
               <div className="space-y-3">
                 {visible.map((q, i) => (
                   <Reveal key={q} delay={i * 50}>
-                    <details className="group rounded-xl border bg-card p-4 open:shadow-sm">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                        {t(`faq.${q}.q`)}
-                        <span className="text-xl text-brand transition-transform group-open:rotate-45">
-                          +
-                        </span>
-                      </summary>
-                      <p className="mt-3 text-sm text-muted-foreground">{t(`faq.${q}.a`)}</p>
-                    </details>
+                    <FaqItem
+                      question={t(`faq.${q}.q`)}
+                      answer={t(`faq.${q}.a`)}
+                      open={openFaq === q}
+                      onToggle={() => setOpenFaq(o => (o === q ? null : q))}
+                      className="bg-card"
+                    />
                   </Reveal>
                 ))}
               </div>

@@ -167,7 +167,7 @@ function LiveMap({ data: d }: { data: Extract<LiveData, { available: true }> }) 
   return (
     <section className="border-t">
       {atDoor && (
-        <p className="ht-fade-up mx-5 mt-5 flex items-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white">
+        <p className="ht-fade-up mx-5 mt-5 flex items-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-brand-foreground">
           <Truck className="h-5 w-5" /> {t('atDoor')}
         </p>
       )}
@@ -319,7 +319,7 @@ function VerifyForm({
   return (
     <section className="border-t bg-gradient-to-br from-accent/60 to-transparent p-5">
       <div className="flex items-start gap-3">
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
           <Truck className="h-5 w-5" />
           {outForDelivery && (
             <span className="absolute -right-0.5 -top-0.5 h-3 w-3 animate-ping rounded-full bg-brand" />

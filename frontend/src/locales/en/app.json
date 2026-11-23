@@ -248,56 +248,115 @@
   "legal": {
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
-    "draftNotice": "Working draft: this text describes how the software works and must be completed and legally reviewed before going live.",
+    "draftNotice": "Document being finalised: company details (name, address, registration) are still to be completed and the text must be reviewed by a lawyer before launch.",
     "contact": "Contact: {email}",
     "privacy": {
+      "controller": {
+        "title": "Who is responsible for your data?",
+        "body": "{publisher} publishes the HexaTrace website and platform.\n\nFor parcels, each delivery company using HexaTrace is responsible for the data of its shipments (senders, recipients, couriers); HexaTrace then acts on its behalf as a processor. For the public website (customer account, contact form, audience measurement), the controller is {entity}."
+      },
       "data": {
-        "title": "Data processed",
-        "body": "Identity and contact details of shippers and recipients, parcel history, professional user accounts."
+        "title": "Which data?",
+        "body": "Senders and recipients: name, delivery address, phone, e-mail, delivery instructions.\n\nParcels: tracking number, weight, dimensions, history of events, delivery proofs (signature, photo).\n\nAccounts: name, e-mail, password (stored hashed, never readable), role, sign-in log.\n\nCouriers: GPS position during routes.\n\nContact form: name, e-mail, phone and company if you give them, your message."
+      },
+      "purposes": {
+        "title": "Why, and on what basis?",
+        "body": "Delivering your parcels and keeping you informed: performance of the transport contract.\n\nManaging accounts and platform security (action log, fraud prevention): legitimate interest.\n\nAnswering your messages and claims: legitimate interest, or pre-contractual steps for a business account request.\n\nMeasuring website audience: your consent, which you can withdraw at any time.\n\nKeeping some records (invoicing, disputes): legal obligation."
+      },
+      "recipients": {
+        "title": "Who can see them?",
+        "body": "Authorised staff of the delivery company carrying your parcel, and the courier for their route. Each company only sees its own shipments.\n\nOur technical providers, within their task: hosting ({host}), sending e-mails and text messages, storing delivery proofs.\n\nNo data is sold or used for advertising."
+      },
+      "transfers": {
+        "title": "Transfers outside the European Union",
+        "body": "Some providers (including the host) may process data outside the European Union. These transfers rely on the European Commission's standard contractual clauses or the EU–US Data Privacy Framework."
       },
       "tracking": {
         "title": "Public tracking",
-        "body": "The tracking page only shows status, dates and city. No address, phone or email appears there."
+        "body": "The tracking page only shows the status, dates, town and, during delivery, an approximate area. The recipient's exact address, phone and e-mail never appear there, except to the recipient once they have proved the parcel is theirs."
       },
       "gps": {
-        "title": "Courier geolocation",
-        "body": "Position is collected only during a tour started by the courier, permanently shown on screen, and can be stopped."
+        "title": "Courier location",
+        "body": "The position is collected only during a route started by the courier. It is always shown on screen and can be paused. It is used to organise deliveries and tell recipients when to expect the courier, never to monitor couriers outside work."
       },
       "proofs": {
-        "title": "Proofs of delivery",
-        "body": "Signatures and photos are stored privately, visible only to authorised staff of the company; every access is logged."
+        "title": "Delivery proofs",
+        "body": "Signatures and photos are stored privately. Only the company's authorised staff can view them, and every view is logged."
+      },
+      "cookies": {
+        "title": "Cookies and local storage",
+        "body": "The site only sets the cookies it needs to work, which do not require consent: the sign-in session (a secure cookie scripts cannot read) and the chosen language. Your theme (light or dark) and your cookie choice are kept in your browser.\n\nOnly with your consent, we measure audience anonymously (Vercel Web Analytics): pages viewed, country, device type. This tool sets no cookie and does not follow you on other sites; tracking numbers are removed from measured addresses.\n\nYou can change your mind at any time with the “Manage cookies” link at the bottom of every page. You are asked again after 6 months."
       },
       "retention": {
-        "title": "Retention",
-        "body": "GPS positions are deleted after a period each company configures (30 days by default). Other periods must be set by the data controller."
+        "title": "How long?",
+        "body": "GPS positions: deleted after a period set by each company (30 days by default).\n\nParcels and delivery proofs: for the transport, then the applicable claim and limitation periods, unless the company sets a shorter period.\n\nAccounts: until deleted, then erased or anonymised.\n\nContact messages: 3 years after the last exchange.\n\nSecurity logs: 1 year."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Encrypted connections (HTTPS), hashed passwords, access limited by role and by company, log of sensitive actions, each company's data kept separate."
       },
       "rights": {
         "title": "Your rights",
-        "body": "You may ask the delivery company concerned for access, correction or erasure of your data."
+        "body": "You can ask to access, correct, erase or port your data, restrict its processing or object to it. For a parcel, preferably contact the delivery company concerned; you can also write to {dpo} and we will pass it on.\n\nIf you believe your rights are not respected, you can complain to your data protection authority (in France, the CNIL: cnil.fr)."
       }
     },
     "terms": {
-      "service": {
-        "title": "Service",
-        "body": "HexaTrace provides delivery companies with software to manage shipments, tours and tracking."
+      "publisher": {
+        "title": "Publisher and host",
+        "body": "Website published by {publisher}. Publication director: {director}. Contact: {email}.\n\nHosting: {host}."
+      },
+      "object": {
+        "title": "Purpose",
+        "body": "These terms govern the use of the HexaTrace website: parcel tracking, shipping quotes and bookings, delivery management, relay point search, customer space and the platform for delivery companies. Using the site means accepting these terms."
+      },
+      "services": {
+        "title": "Services",
+        "body": "Tracking, quotes and relay point search are free and need no account.\n\nTransport is carried out by the chosen delivery company, under its responsibility and its own terms of carriage, shown to you before booking. HexaTrace provides the tool connecting sender, carrier and recipient."
       },
       "accounts": {
         "title": "Accounts",
-        "body": "Each company manages its members’ accounts and is responsible for their use."
+        "body": "You agree to give accurate information and keep your password confidential. Any action from your account is deemed yours; tell us at once about any unauthorised use.\n\nFor businesses, each company manages its members' accounts and remains responsible for their use."
+      },
+      "prices": {
+        "title": "Prices and payment",
+        "body": "The quoted price is indicative until the shipment is booked; it depends on weight, size, route and the chosen offer. Online payment is not available yet: the announced price is paid to the carrier at drop-off or pick-up."
+      },
+      "obligations": {
+        "title": "Your commitments",
+        "body": "You agree not to ship forbidden or dangerous goods, to describe the content, weight and value of your parcels correctly, and not to misuse the site (automated scraping, intrusion attempts, spam through the forms)."
+      },
+      "ip": {
+        "title": "Intellectual property",
+        "body": "The brand, logo, texts, code and design of the site belong to {entity} or its partners. Any reproduction without permission is forbidden."
       },
       "data": {
-        "title": "Data",
-        "body": "Each company remains responsible for the data it enters; it is never shared with other companies."
+        "title": "Personal data",
+        "body": "How your data is processed is described in the privacy policy. Each company remains responsible for the data it enters; it is never shared with other companies."
       },
       "availability": {
         "title": "Availability",
-        "body": "Availability and support commitments are set in each company’s contract."
+        "body": "We do our best to keep the site available at all times but cannot guarantee it: it may be interrupted for maintenance or incidents. For businesses, availability and support commitments are in their contract."
       },
       "liability": {
         "title": "Liability",
-        "body": "Liability clauses must be drafted by counsel before launch."
+        "body": "Tracking information is provided by carriers; HexaTrace cannot be held liable for delays, loss or damage during transport, which are the carrier's responsibility. Our liability only arises from proven fault, within the limits set by law."
+      },
+      "termination": {
+        "title": "Suspension and deletion",
+        "body": "You can delete your account at any time. We may suspend an account that breaches these terms, after warning you except in emergencies."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "These terms may change. The version in force is the one published on this page; account holders are informed of significant changes."
+      },
+      "law": {
+        "title": "Governing law and disputes",
+        "body": "These terms are governed by French law. In case of dispute, contact us first at {email} to find an amicable solution. Consumers may use a consumer mediator free of charge. Otherwise, the courts designated by law have jurisdiction."
       }
-    }
+    },
+    "updated": "Last updated: {date}",
+    "onThisPage": "On this page",
+    "directorDefault": "the president of {entity}"
   },
   "dashboard": {
     "title": "Overview",
@@ -1847,5 +1906,83 @@
     "departure": "Departure",
     "arrival": "Arrival",
     "notSet": "Not set"
+  },
+  "notFound": {
+    "code": "Error 404",
+    "titleStart": "This parcel",
+    "titleEnd": "lost its way.",
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved. Don’t worry: your shipments are still being tracked.",
+    "trackPrompt": "Looking for a parcel? Enter its tracking number:",
+    "home": "Back to home",
+    "back": "Back",
+    "elsewhere": "Or carry on from here",
+    "linkSend": {
+      "title": "Send a parcel",
+      "body": "Instant price and booking"
+    },
+    "linkPoints": {
+      "title": "Relay points",
+      "body": "Find the nearest point"
+    },
+    "linkHelp": {
+      "title": "Help",
+      "body": "FAQ and contact"
+    }
+  },
+  "seo": {
+    "home": {
+      "title": "HexaTrace · Parcel tracking, shipping and relay points",
+      "description": "Track a parcel in real time, get an instant price for your shipments and find the nearest relay point. Delivery, fully traceable."
+    },
+    "send": {
+      "title": "Send a parcel: instant price and booking",
+      "description": "Compare carrier offers, book home or relay-point delivery and print your label in minutes."
+    },
+    "receive": {
+      "title": "Receive a parcel: change the date or place",
+      "description": "Expecting a parcel? Pick another delivery day, have it held at an agency or leave instructions for the courier."
+    },
+    "points": {
+      "title": "Relay points and agencies near you",
+      "description": "Find a relay point or agency to drop off or collect your parcels: address, opening hours and directions."
+    },
+    "business": {
+      "title": "Delivery software for businesses",
+      "description": "Carriers and online shops: plan routes, follow couriers live and prove every delivery (photo, signature) from one tool."
+    },
+    "help": {
+      "title": "Help and frequently asked questions",
+      "description": "Tracking number, missed delivery, pricing, claims: find an answer or contact our team."
+    },
+    "track": {
+      "title": "Track a parcel",
+      "description": "Enter your tracking number to see where your parcel is and when it will arrive."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Which data we process, why, how long we keep it and how to exercise your rights."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The rules for using the HexaTrace website and services: accounts, shipments, prices, liability."
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Access your HexaTrace space to follow your shipments or manage your deliveries."
+    },
+    "register": {
+      "title": "Create a free account",
+      "description": "Create your account in under a minute: ship parcels at the best price and track them in one place."
+    },
+    "ogAlt": "HexaTrace · Delivery, fully traceable"
+  },
+  "consent": {
+    "title": "Your privacy",
+    "body": "We only use the cookies the site needs to work (sign-in, language). With your consent, we also measure audience anonymously, with no advertising cookie, to improve the site.",
+    "more": "Learn more",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "manage": "Manage cookies"
   }
 }
