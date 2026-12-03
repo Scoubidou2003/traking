@@ -21,7 +21,7 @@ export interface BookingDraft {
 
 const KEY = 'hexatrace:booking-draft';
 
-/** No fixed country: the page fills in the visitor's own (see useVisitorCountry). */
+/** No country stored here: the page fills in France (see useVisitorCountry). */
 export const EMPTY_DRAFT: BookingDraft = {
   fromCountry: '',
   toCountry: '',

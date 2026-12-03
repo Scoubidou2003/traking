@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,7 +19,7 @@ import {
   useOrganization,
 } from '@/hooks/logistics/queries';
 import { logisticsApi, type CreateShipmentInput } from '@/services/logistics/logisticsApi';
-import { toE164 } from '@/lib/logistics/countries';
+import { DEFAULT_COUNTRY, toE164 } from '@/lib/logistics/countries';
 import { CountrySelect } from '@/components/app/CountrySelect';
 import { apiError } from '@/lib/logistics/format';
 import { toastService } from '@/lib/toast/toastService';
@@ -104,7 +104,7 @@ export default function NewShipmentPage() {
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { countryCode: '', arrival: 'HOME', originAgencyId: '' },
+    defaultValues: { countryCode: DEFAULT_COUNTRY, arrival: 'HOME', originAgencyId: '' },
   });
   const countryCode = form.watch('countryCode');
   const arrival = form.watch('arrival');
@@ -166,6 +166,16 @@ export default function NewShipmentPage() {
   // Typing the address by hand: the picked position no longer matches it.
   const manual = (field: 'addressLine1' | 'city' | 'postalCode') =>
     form.register(field, { onChange: () => setHomeAt(null) });
+
+  // shadcn selects are controlled: they read and write the form value directly.
+  const pick = (field: 'originAgencyId' | 'destinationAgencyId' | 'customerId') => ({
+    value: form.watch(field) ?? '',
+    onChange: (e: ChangeEvent<HTMLSelectElement>) =>
+      form.setValue(field, e.target.value, {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      }),
+  });
 
   const create = useInvalidatingMutation(
     (body: CreateShipmentInput) => logisticsApi.createShipment(body),
@@ -292,7 +302,7 @@ export default function NewShipmentPage() {
               error={e('originAgencyId')}
               required
             >
-              <Select id="originAgencyId" {...form.register('originAgencyId')}>
+              <Select id="originAgencyId" {...pick('originAgencyId')}>
                 <option value="">—</option>
                 {agencyOptions}
               </Select>
@@ -340,7 +350,7 @@ export default function NewShipmentPage() {
                 required
                 className="sm:col-span-2"
               >
-                <Select id="destinationAgencyId" {...form.register('destinationAgencyId')}>
+                <Select id="destinationAgencyId" {...pick('destinationAgencyId')}>
                   <option value="">—</option>
                   {agencyOptions}
                 </Select>
@@ -402,7 +412,7 @@ export default function NewShipmentPage() {
                 hint={t('deliveryAgencyHint')}
                 className="sm:col-span-2"
               >
-                <Select id="destinationAgencyId" {...form.register('destinationAgencyId')}>
+                <Select id="destinationAgencyId" {...pick('destinationAgencyId')}>
                   <option value="">—</option>
                   {agencyOptions}
                 </Select>
@@ -426,7 +436,7 @@ export default function NewShipmentPage() {
           <h2 className="mb-4 font-medium">{t('routingSection')}</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={t('customer')} htmlFor="customerId">
-              <Select id="customerId" {...form.register('customerId')}>
+              <Select id="customerId" {...pick('customerId')}>
                 <option value="">{t('noCustomer')}</option>
                 {customers.data?.data.map(x => (
                   <option key={x.id} value={x.id}>

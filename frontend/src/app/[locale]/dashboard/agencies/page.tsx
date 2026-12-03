@@ -20,7 +20,7 @@ import {
 import { logisticsApi } from '@/services/logistics/logisticsApi';
 import { useAuthStore } from '@/stores/auth.store';
 import { can, Perm } from '@/lib/logistics/access';
-import { toE164 } from '@/lib/logistics/countries';
+import { DEFAULT_COUNTRY, toE164 } from '@/lib/logistics/countries';
 import { CountrySelect } from '@/components/app/CountrySelect';
 import { apiError } from '@/lib/logistics/format';
 import type { Agency } from '@/types/logistics';
@@ -150,7 +150,7 @@ function AgencyDialog({ agency, onClose }: { agency: Agency | null; onClose: () 
     addressLine1: agency?.addressLine1 ?? '',
     city: agency?.city ?? '',
     postalCode: agency?.postalCode ?? '',
-    countryCode: agency?.countryCode ?? org.data?.countryCode ?? '',
+    countryCode: agency?.countryCode ?? org.data?.countryCode ?? DEFAULT_COUNTRY,
     phone: agency?.phone ?? '',
     email: agency?.email ?? '',
     latitude: agency?.latitude?.toString() ?? '',

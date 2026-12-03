@@ -17,6 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/form-controls';
 import { Badge } from '@/components/ui/badge';
 import type { DispatchCourier, DispatchParcel, RoadRoute } from '@/types/logistics';
 import { cn } from '@/lib/utils';
@@ -345,18 +346,18 @@ export function CourierCard({
                 <Button size="sm" onClick={() => onDemo(speed)} disabled={busy !== null}>
                   {busy === 'demo' ? <Loader2 className="animate-spin" /> : <Play />} {t('demo')}
                 </Button>
-                <select
+                <Select
                   value={speed}
                   onChange={e => setSpeed(Number(e.target.value))}
                   aria-label={t('speed')}
-                  className="h-8 rounded-md border bg-transparent px-1 text-xs"
+                  className="h-8 w-auto gap-1 px-2 text-xs"
                 >
                   {[20, 30, 40, 50, 70, 90].map(v => (
                     <option key={v} value={v}>
                       {v} km/h
                     </option>
                   ))}
-                </select>
+                </Select>
               </span>
             ))}
         </div>

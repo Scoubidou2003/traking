@@ -26,7 +26,7 @@ import {
 import { logisticsApi } from '@/services/logistics/logisticsApi';
 import { useAuthStore } from '@/stores/auth.store';
 import { can, Perm } from '@/lib/logistics/access';
-import { toE164 } from '@/lib/logistics/countries';
+import { DEFAULT_COUNTRY, toE164 } from '@/lib/logistics/countries';
 import { CountrySelect } from '@/components/app/CountrySelect';
 import { apiError } from '@/lib/logistics/format';
 import type { Customer } from '@/types/logistics';
@@ -145,7 +145,7 @@ function CustomerDialog({ customer, onClose }: { customer: Customer | null; onCl
     addressLine1: customer?.addressLine1 ?? '',
     city: customer?.city ?? '',
     postalCode: customer?.postalCode ?? '',
-    countryCode: customer?.countryCode ?? org.data?.countryCode ?? '',
+    countryCode: customer?.countryCode ?? org.data?.countryCode ?? DEFAULT_COUNTRY,
     reference: customer?.reference ?? '',
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>

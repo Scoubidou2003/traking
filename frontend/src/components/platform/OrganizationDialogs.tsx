@@ -27,13 +27,13 @@ export function slugify(name: string) {
     .slice(0, 60);
 }
 
-/** No fixed country: choosing one fills in its time zone and currency. */
+/** France by default; choosing another country fills in its time zone and currency. */
 const DEFAULT_FIELDS: OrganizationFields = {
   name: '',
   slug: '',
-  countryCode: '',
-  timezone: '',
-  defaultCurrency: '',
+  countryCode: 'FR',
+  timezone: 'Europe/Paris',
+  defaultCurrency: 'EUR',
   defaultLocale: 'fr',
 };
 

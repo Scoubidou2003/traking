@@ -47,28 +47,5 @@ export function countryFlag(code: string) {
   return String.fromCodePoint(...[...code].map(ch => 0x1f1e6 + ch.charCodeAt(0) - 65));
 }
 
-/**
- * The visitor's country as far as the browser tells: its time zone when it is
- * a country's reference zone (Africa/Douala → CM), else the region of a
- * preferred language (fr-BE → BE). Undefined when nothing matches: the app is
- * used worldwide and never falls back to a fixed country.
- */
-export function guessCountry(
-  countries: readonly CountryInfo[],
-  timeZone: string | undefined,
-  languages: readonly string[]
-): string | undefined {
-  if (countries.length === 0) return undefined;
-  const known = new Set(countries.map(c => c.code));
-  const byZone = timeZone ? countries.find(c => c.timezone === timeZone) : undefined;
-  if (byZone) return byZone.code;
-  for (const tag of languages) {
-    try {
-      const region = new Intl.Locale(tag).region;
-      if (region && known.has(region)) return region;
-    } catch {
-      // Malformed language tag: try the next one.
-    }
-  }
-  return undefined;
-}
+/** Country preselected in every form until the user picks another: France. */
+export const DEFAULT_COUNTRY = 'FR';

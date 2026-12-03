@@ -63,7 +63,7 @@ function SendContent() {
     return out;
   }, [params]);
   const { draft, setDraft, clear, restored } = useBookingDraft(initial);
-  // Countries left empty start from the visitor's own (never a fixed country).
+  // Countries left empty start from France (useVisitorCountry).
   const visitor = useVisitorCountry();
   useEffect(() => {
     if (!restored || !visitor || (draft.fromCountry && draft.toCountry)) return;
