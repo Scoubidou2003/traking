@@ -12,6 +12,7 @@ import { apiError } from '@/lib/logistics/format';
 import { toastService } from '@/lib/toast/toastService';
 import { logisticsApi } from '@/services/logistics/logisticsApi';
 import { useAgencies, useOrganization } from '@/hooks/logistics/queries';
+import { DEFAULT_COUNTRY } from '@/lib/logistics/countries';
 import type { DispatchCourier, DispatchParcel } from '@/types/logistics';
 import { cn } from '@/lib/utils';
 import { courierColor } from './colors';
@@ -317,7 +318,7 @@ export function DispatchBoard() {
                 if (fly || d.originId !== draft.originId) frameJourney(d);
               }}
               couriers={couriers}
-              defaultCountry={org.data?.countryCode ?? ''}
+              defaultCountry={org.data?.countryCode || DEFAULT_COUNTRY}
               near={fallbackCenter}
               onCreated={id => {
                 setCreating(false);

@@ -174,7 +174,7 @@ export function QrScanner({ onCode, busy }: { onCode: (code: string) => void; bu
             value={manual}
             onChange={e => setManual(e.target.value)}
             placeholder={t('manualPlaceholder')}
-            className="font-code h-12 pl-9 uppercase"
+            className="font-code h-12 max-w-none pl-9 uppercase"
             autoComplete="off"
             spellCheck={false}
           />

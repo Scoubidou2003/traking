@@ -47,7 +47,7 @@ export default function HomePage() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('track');
   const [quote, setQuote] = useState({ from: '', to: '', weight: '1' });
-  // No fixed country: start from the visitor's own, until they pick one.
+  // Countries start from France (useVisitorCountry) until the user picks one.
   const visitor = useVisitorCountry();
   const from = quote.from || visitor;
   const to = quote.to || visitor;

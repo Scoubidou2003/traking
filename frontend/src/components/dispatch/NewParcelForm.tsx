@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, MapPin, MapPinned, Phone, Plus, User, Warehouse, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/form-controls';
 import { Input } from '@/components/ui/input';
 import { IconInput } from '@/components/ui/password-input';
 import { FormError } from '@/components/auth/AuthCard';
@@ -152,10 +153,10 @@ export function NewParcelForm({
         <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Warehouse className="h-3.5 w-3.5" /> {t('departure')}
         </span>
-        <select
+        <Select
           value={originId}
           onChange={e => onDraft({ ...draft, originId: e.target.value })}
-          className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+          className="w-full"
           aria-label={t('departure')}
           required
         >
@@ -165,7 +166,7 @@ export function NewParcelForm({
               {a.code} — {a.name} · {a.city}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <p className="flex items-center gap-1.5 pt-1 text-xs font-medium text-muted-foreground">
         <MapPin className="h-3.5 w-3.5" /> {t('arrival')}
@@ -239,10 +240,10 @@ export function NewParcelForm({
       />
       <label className="block text-sm">
         <span className="mb-1 block text-xs font-medium text-muted-foreground">{t('giveTo')}</span>
-        <select
+        <Select
           value={courierId}
           onChange={e => setCourierId(e.target.value)}
-          className="h-9 w-full rounded-md border bg-transparent px-2 text-sm"
+          className="w-full"
         >
           <option value="">{t('later')}</option>
           {couriers.map(c => (
@@ -250,7 +251,7 @@ export function NewParcelForm({
               {c.displayName}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <FormError message={error} />
       <Button type="submit" className="w-full" disabled={!ready || busy}>

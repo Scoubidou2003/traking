@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useLocale } from 'next-intl';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { logisticsApi, type ShipmentFilters } from '@/services/logistics/logisticsApi';
 import type { TourStatus } from '@/types/logistics';
-import { guessCountry } from '@/lib/logistics/countries';
+import { DEFAULT_COUNTRY } from '@/lib/logistics/countries';
 
 /**
  * React Query bindings for the logistics API. Queries are `silent` because the
@@ -227,21 +227,11 @@ export function useCountries() {
   return { countries, find, isLoading: q.isLoading, isError: q.isError };
 }
 
-const noSubscription = () => () => {};
-/** Time zone and languages of the browser; empty on the server. */
-const browserHints = () =>
-  `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${navigator.languages?.join(',') || navigator.language}`;
-
 /**
- * Country to preselect for this visitor, guessed from the browser (see
- * `guessCountry`), or '' when unknown — the form then asks to choose one.
+ * Country to preselect in public forms: France (`DEFAULT_COUNTRY`), once the
+ * country list is loaded. Never guessed from the browser any more.
  */
 export function useVisitorCountry(): string {
-  const { countries } = useCountries();
-  const hints = useSyncExternalStore(noSubscription, browserHints, () => '');
-  return useMemo(() => {
-    if (!hints) return '';
-    const [zone, langs] = hints.split('|');
-    return guessCountry(countries, zone, langs ? langs.split(',') : []) ?? '';
-  }, [countries, hints]);
+  const { find } = useCountries();
+  return find(DEFAULT_COUNTRY) ? DEFAULT_COUNTRY : '';
 }

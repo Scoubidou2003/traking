@@ -73,7 +73,7 @@ function PointsContent() {
                 onChange={e => setDraft(e.target.value)}
                 placeholder={t('placeholder')}
                 aria-label={t('placeholder')}
-                className="h-12 pl-10"
+                className="h-12 max-w-none pl-10"
               />
             </div>
             <CountrySelect
