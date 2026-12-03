@@ -2,49 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "crons": [
-    {
-      "path": "/api/cron/audit-archive",
-      "schedule": "30 2 * * *"
-    },
-    {
-      "path": "/api/cron/audit-purge",
-      "schedule": "0 3 * * *"
-    },
-    {
-      "path": "/api/cron/demo-drive",
-      "schedule": "*/1 * * * *"
-    },
-    {
-      "path": "/api/cron/location-retention",
-      "schedule": "0 03 * * *"
-    },
-    {
-      "path": "/api/cron/log-archive",
-      "schedule": "0 02 * * *"
-    },
-    {
-      "path": "/api/cron/log-bucket-purge",
-      "schedule": "30 3 * * *"
-    },
-    {
-      "path": "/api/cron/notification-dispatch",
-      "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/cron/token-cleanup-email-verifications",
-      "schedule": "0 0-23/1 * * *"
-    },
-    {
-      "path": "/api/cron/token-cleanup-login-otps",
-      "schedule": "0 0-23/1 * * *"
-    },
-    {
-      "path": "/api/cron/token-cleanup-password-resets",
-      "schedule": "0 0-23/1 * * *"
-    },
-    {
-      "path": "/api/cron/token-cleanup-refresh",
-      "schedule": "0 0-23/1 * * *"
-    }
+    { "path": "/api/cron/audit-archive", "schedule": "30 2 * * *" },
+    { "path": "/api/cron/audit-purge", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/demo-drive", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/location-retention", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/log-archive", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/log-bucket-purge", "schedule": "30 3 * * *" },
+    { "path": "/api/cron/notification-dispatch", "schedule": "0 7 * * *" },
+    { "path": "/api/cron/token-cleanup-email-verifications", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/token-cleanup-login-otps", "schedule": "10 4 * * *" },
+    { "path": "/api/cron/token-cleanup-password-resets", "schedule": "20 4 * * *" },
+    { "path": "/api/cron/token-cleanup-refresh", "schedule": "30 4 * * *" }
   ]
 }
